@@ -1,0 +1,29 @@
+:root {
+  --color-bg: Canvas;
+  --color-text: CanvasText;
+  --font-body: system-ui, sans-serif;
+  --space-page: clamp(1.25rem, 5vw, 4rem);
+  --content-width: 42rem;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 1rem / 1.5 var(--font-body);
+}
+
+main {
+  max-inline-size: var(--content-width);
+  padding: var(--space-page);
+}
+
+h1 {
+  margin-block: 0 0.5rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+}
+
+p {
+  margin-block: 0;
+}
