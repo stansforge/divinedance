@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import bachataCover from '../../assets/class-bachata.webp';
+import zumbaCover from '../../assets/class-zumba.webp';
+import directorPortrait from '../../assets/teacher-batenkova-borke.webp';
+import choreographerPortrait from '../../assets/teacher-krivtsova.webp';
+import { schoolBookingUrl } from '../../config/appevent';
+import { schoolDirections, schoolTeachers } from '../../data/school';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/interior.css';
+
+const covers = {
+  bachata: { src: bachataCover, sizes: '(min-width: 46rem) 34vw, 90vw' },
+  zumba: { src: zumbaCover, sizes: '(min-width: 46rem) 56vw, 90vw' },
+  stretching: undefined,
+} as const;
+
+const portraits = {
+  'batenkova-borke': directorPortrait,
+  krivtsova: choreographerPortrait,
+};
+---
+
+<SiteLayout interior
+  title="Школа танцев — Divine Dance by Kristina"
+  description="Бачата Lady Style, Zumba и растяжка в школе Divine Dance by Kristina в Санкт-Петербурге. Информация о преподавателях и запись через AppEvent."
+>
+  <div class="container school-page">
+    <header class="school-intro">
+      <p class="hero-location">Санкт-Петербург</p>
+      <h1>Школа танцев</h1>
+      <p>Групповые и индивидуальные занятия в центре Санкт‑Петербурга.</p>
+      <a class="action-button" href={schoolBookingUrl}>Записаться в AppEvent <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="school-section" aria-labelledby="school-program-title">
+      <h2 id="school-program-title">Направления</h2>
+      <div class="school-program">
+        {schoolDirections.map(({ id, name, description }) => {
+          const cover = covers[id];
+          return (
+            <section class:list={['school-class', { 'school-class-text': !cover }]} aria-labelledby={`class-${id}`}>
+              {cover && (
+                <Image src={cover.src} alt="" widths={[360, 640, 960, 1280]} sizes={cover.sizes} format="webp" />
+              )}
+              <div class="school-class-content">
+                <h3 id={`class-${id}`}>{name}</h3>
+                <p>{description}</p>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="school-section" aria-labelledby="school-teachers-title">
+      <h2 id="school-teachers-title">Преподаватели</h2>
+      <div class="school-teachers">
+        {schoolTeachers.map(({ id, name, role }) => (
+          <section class="school-teacher" aria-labelledby={`teacher-${id}`}>
+            <Image src={portraits[id]} alt="" widths={[144, 240, 400]} sizes="(min-width: 46rem) 160px, 28vw" format="webp" />
+            <div>
+              <h3 id={`teacher-${id}`}>{name}</h3>
+              <p>{role}</p>
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  </div>
+</SiteLayout>

@@ -19,3 +19,5 @@ coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+/local-materials/
