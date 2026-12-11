@@ -1,0 +1,60 @@
+---
+import { studioContact } from '../config/studio';
+
+const navigation: { label: string; href?: string }[] = [
+  { label: 'Главная', href: '/' },
+  { label: 'Школа танцев', href: '/school/' },
+  { label: 'Аренда залов', href: '/rent/' },
+  { label: 'Расписание' },
+  { label: 'О студии' },
+  { label: 'Контакты' },
+];
+const currentPath = Astro.url.pathname;
+const telegram = 'https://t.me/SPB_Tina_Borke';
+const whatsapp = 'https://wa.me/79006225693';
+---
+
+<header class="site-header">
+  <div class="header-row">
+    <a class="header-brand" href="/" aria-label="Divine Dance by Kristina">
+      <span class="brand-main">Divine Dance</span>
+      <span class="brand-signature">by Kristina</span>
+    </a>
+
+    <nav aria-label="Основная навигация">
+      <ul class="header-nav">
+        {navigation.map(({ label, href }) => (
+          <li>
+            {href
+              ? <a {href} aria-current={currentPath === href ? 'page' : undefined}>{label}</a>
+              : <span role="link" aria-disabled="true">{label}</span>}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-contacts" role="group" aria-label="Связаться со студией">
+      <a class="header-phone" href={studioContact.phoneHref}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z" />
+        </svg>
+        {studioContact.phone}
+      </a>
+
+      <div class="header-messengers">
+        <a class="messenger" href={telegram} aria-label="Написать в Telegram" title="Telegram">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21 4-5.3 16-5.1-4-3 3v-5l-4.6-2L21 4Z" />
+            <path d="m7.6 14 9.2-6.2m-6.2 8.2 6.2-8.2" />
+          </svg>
+        </a>
+        <a class="messenger" href={whatsapp} aria-label="Написать в WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.6L3 20.5 4.3 16a8.6 8.6 0 1 1 16.2-4.4Z" />
+            <path d="M9 8.2c-.7 0-1 .6-1 1.2 0 2.5 3.2 5.6 5.7 5.6.7 0 1.1-.4 1.3-1.1l-1.9-1.2-.8.8a6.6 6.6 0 0 1-2.7-2.7l.7-.7L9 8.2Z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

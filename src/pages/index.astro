@@ -1,19 +1,17 @@
 ---
-import '../styles/global.css';
+import HomeDirections from '../components/HomeDirections.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const description = 'Школа танцев и почасовая аренда залов в центре Санкт-Петербурга.';
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Divine Dance by Kristina</title>
-  </head>
-  <body>
-    <main>
-      <h1>Divine Dance by Kristina</h1>
-      <p>Техническая страница. Сайт в разработке.</p>
-    </main>
-  </body>
-</html>
+<SiteLayout title="Divine Dance by Kristina" {description}>
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="hero-location">Санкт-Петербург</p>
+      <h1 id="page-title">Пространство <em>для танца</em></h1>
+      <p class="hero-description">{description}</p>
+    </div>
+  </section>
+  <HomeDirections />
+</SiteLayout>

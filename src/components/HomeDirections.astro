@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import schoolCover from '../assets/home-school.webp';
+import rentCover from '../assets/home-rent.webp';
+
+const directions = [
+  {
+    id: 'school',
+    title: 'Школа танцев',
+    description: 'Групповые и индивидуальные занятия.',
+    href: '/school/',
+    image: schoolCover,
+  },
+  {
+    id: 'rent',
+    title: 'Аренда залов',
+    description: 'Два зала для занятий, репетиций и мероприятий.',
+    href: '/rent/',
+    image: rentCover,
+  },
+];
+---
+
+<section class="directions" aria-label="Направления студии" id="directions">
+  {directions.map(({ id, title, description, href, image }) => (
+    <article class:list={['direction-card', id]} aria-labelledby={id + '-title'}>
+      <Image
+        class="cover"
+        src={image}
+        alt=""
+        widths={[400, 720, 1080, 1440]}
+        sizes="(min-width: 94rem) 43rem, (min-width: 48rem) 46vw, 94vw"
+        format="webp"
+      />
+      <h2 id={id + '-title'}>{title}</h2>
+      <p class="description">{description}</p>
+      <a class="more" {href} aria-label={'Подробнее — ' + title}>
+        Подробнее
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 8h10m-4-4 4 4-4 4" />
+        </svg>
+      </a>
+    </article>
+  ))}
+</section>
+
+<style>
+  .directions {
+    display: grid;
+    gap: clamp(0.875rem, 1.75vw, 1.5rem);
+    width: min(var(--content-width), 100% - var(--space-page) * 2);
+    margin-inline: auto;
+    padding-block-end: clamp(2.5rem, 5vw, 5.25rem);
+  }
+
+  .direction-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-block-size: clamp(14.5rem, 21.5vw, 20rem);
+    padding: clamp(1.25rem, 2.45vw, 2.25rem);
+    border: 1px solid var(--card-border);
+    border-radius: clamp(0.875rem, 1.35vw, 1.25rem);
+    background-color: var(--card-surface);
+    color: var(--card-text);
+  }
+
+  .school {
+    --card-surface: #30060c;
+    --card-border: rgb(217 183 126 / 55%);
+    --card-text: var(--color-text);
+    --card-shading: linear-gradient(90deg, #30060c 0%, rgb(48 6 12 / 94%) 31%, rgb(48 6 12 / 46%) 58%, rgb(48 6 12 / 6%) 100%);
+    --button-surface: #30060c;
+    --button-hover: var(--color-surface);
+    --button-border: var(--color-gold);
+    --button-focus: var(--color-gold);
+  }
+
+  .rent {
+    --card-surface: #f3deca;
+    --card-border: #efcf97;
+    --card-text: var(--color-bg);
+    --card-shading: linear-gradient(90deg, #f3deca 0%, rgb(243 222 202 / 95%) 32%, rgb(243 222 202 / 64%) 59%, transparent 100%);
+    --button-surface: #8e0b24;
+    --button-hover: var(--color-surface);
+    --button-border: transparent;
+    --button-focus: var(--color-surface);
+  }
+
+  .cover,
+  .direction-card::before {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cover {
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+  }
+
+  .direction-card::before {
+    z-index: -1;
+    background: var(--card-shading);
+    content: '';
+  }
+
+  h2 {
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .description {
+    max-inline-size: 24ch;
+    margin: 0.65rem 0 1.25rem;
+  }
+
+  .more {
+    margin-block-start: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.75rem;
+    padding: 0.45rem 1.125rem;
+    border: 1px solid var(--button-border);
+    border-radius: 999px;
+    background-color: var(--button-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-button);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .more:hover {
+    background-color: var(--button-hover);
+  }
+
+  .more:focus-visible {
+    outline: 2px solid var(--button-focus);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 48rem) {
+    .directions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .more {
+      transition: background-color 250ms ease;
+    }
+  }
+</style>

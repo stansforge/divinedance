@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import largeOverview from '../../assets/hero-photo.webp';
+import smallOverview from '../../assets/hall-small.webp';
+import { hallBookingUrls } from '../../config/appevent';
+import { studioContact } from '../../config/studio';
+import { morningRental, rentalHalls } from '../../data/rental';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/interior.css';
+
+const previews = {
+  'large-hall': { src: largeOverview, alt: 'Большой зал с длинной зеркальной стеной' },
+  'small-hall': { src: smallOverview, alt: 'Малый зал с зеркальной стеной' },
+};
+
+const price = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 0,
+});
+---
+
+<SiteLayout interior
+  title="Почасовая аренда залов — Divine Dance by Kristina"
+  description="Почасовая аренда большого и малого залов Divine Dance by Kristina на Казначейской улице в Санкт-Петербурге."
+>
+  <div class="container rental-page">
+    <div class="rental-summary">
+      <header class="rental-intro">
+        <p class="hero-location">Санкт-Петербург</p>
+        <h1>Аренда залов</h1>
+        <p>Два танцевальных зала с почасовой арендой в центре Санкт‑Петербурга.</p>
+        <p class="rental-address">{studioContact.address} · метро «Садовая»</p>
+        <a class="action-button" href="#rental-halls">Проверить свободное время <span aria-hidden="true">↓</span></a>
+      </header>
+      <aside class="morning-rate" aria-labelledby="morning-title">
+        <h2 id="morning-title">Утренний тариф</h2>
+        <p class="rental-price">{price.format(morningRental.hourlyRate)}<span> / час</span></p>
+        <p>Ежедневно с <time>{morningRental.from}</time> до <time>{morningRental.to}</time> в обоих залах.</p>
+      </aside>
+    </div>
+
+    <section class="available-halls" id="rental-halls" aria-labelledby="rental-halls-title" tabindex="-1">
+      <h2 id="rental-halls-title">Выберите зал</h2>
+      <p class="rental-note">В AppEvent можно проверить свободные часы и выбрать удобное время.</p>
+      <div class="rental-halls">
+        {rentalHalls.map(({ id, name, hourlyRate, description, photoLabel, bookingLabel }) => (
+          <section class="rental-card" aria-labelledby={`rent-${id}`}>
+            <Image
+              src={previews[id].src}
+              alt={previews[id].alt}
+              widths={[360, 640, 960, 1200]}
+              sizes="(min-width: 46rem) 44vw, 90vw"
+              format="webp"
+            />
+            <div class="rental-card-content">
+              <div class="rental-card-heading">
+                <h3 id={`rent-${id}`}>{name}</h3>
+                <p class="rental-price">{price.format(hourlyRate)}<span> / час</span></p>
+              </div>
+              <p>{description}</p>
+              <div class="rental-card-actions">
+                <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel}>Забронировать <span aria-hidden="true">↗</span></a>
+                <a class="gallery-link" href={`/rent/photos/#${id}`}>{photoLabel}</a>
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <section class="rental-terms" aria-labelledby="rental-terms-title">
+      <h2 id="rental-terms-title">Кратко об аренде</h2>
+      <ul>
+        <li><strong>До 25 человек</strong> вместе с организатором.</li>
+        <li><strong>Разово или регулярно.</strong> Подготовка и уборка входят в забронированное время.</li>
+        <li><strong>Бесплатная отмена</strong> за 6 часов и более до начала аренды.</li>
+      </ul>
+    </section>
+
+    <section class="rental-faq" aria-labelledby="rental-faq-title">
+      <h2 id="rental-faq-title">Частые вопросы</h2>
+
+      <details>
+        <summary>Как забронировать зал?</summary>
+        <p>Нажмите «Забронировать» рядом с нужным залом. В AppEvent выберите зал, дату и свободное время. Доступна разовая и регулярная аренда.</p>
+      </details>
+      <details>
+        <summary>Что входит во время аренды и можно ли его продлить?</summary>
+        <p>В забронированное время входят подготовка, мероприятие и уборка. Опоздание не продлевает аренду. Продлить её можно по согласованию с администрацией при наличии свободного времени.</p>
+      </details>
+      <details>
+        <summary>Как оплатить аренду и дополнительное время?</summary>
+        <p>Оплатить аренду можно наличными или безналично. Порядок оплаты и необходимость предоплаты согласовываются индивидуально. Онлайн-оплата пока недоступна.</p>
+        <p>Дополнительное время оплачивается за каждые начатые 15 минут по соответствующему тарифу.</p>
+      </details>
+      <details>
+        <summary>Как отменить бронь?</summary>
+        <p>Отмена за 6 часов и более до начала аренды бесплатна. При отмене менее чем за 6 часов или неявке без предупреждения оплачивается 100% стоимости забронированного времени.</p>
+        <p>При своевременной отмене аванс возвращается в течение 5 рабочих дней.</p>
+      </details>
+      <details>
+        <summary>Какие правила действуют в залах?</summary>
+        <p>В зале могут находиться до 25 человек, включая организатора. Используйте зал по согласованному назначению, берегите оборудование, зеркала и напольное покрытие. Соблюдайте чистоту, общественный порядок и правила пожарной безопасности. Освободите зал к концу забронированного времени.</p>
+      </details>
+
+      <p class="rental-contact">Вопросы по аренде <a class="gallery-link" href={studioContact.phoneHref}>{studioContact.phone}</a></p>
+    </section>
+  </div>
+</SiteLayout>
