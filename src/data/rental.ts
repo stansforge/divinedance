@@ -2,17 +2,17 @@ export const rentalHalls = [
   {
     id: 'large-hall',
     name: 'Большой зал',
+    areaSquareMeters: 60,
     hourlyRate: 1100,
     description: 'Длинная зеркальная стена и светлый пол.',
-    photoLabel: 'Фото большого зала',
     bookingLabel: 'Забронировать большой зал',
   },
   {
     id: 'small-hall',
     name: 'Малый зал',
+    areaSquareMeters: 50,
     hourlyRate: 1000,
     description: 'Зеркальная стена и светлый пол.',
-    photoLabel: 'Фото малого зала',
     bookingLabel: 'Забронировать малый зал',
   },
 ] as const;

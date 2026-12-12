@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import largeOverview from '../../assets/hero-photo.webp';
 import smallOverview from '../../assets/hall-small.webp';
-import { hallBookingUrls } from '../../config/appevent';
+import { hallBookingFallback, hallBookingUrls, hallWidgetScript } from '../../config/appevent';
 import { studioContact } from '../../config/studio';
 import { morningRental, rentalHalls } from '../../data/rental';
 import SiteLayout from '../../layouts/SiteLayout.astro';
@@ -31,7 +31,6 @@ const price = new Intl.NumberFormat('ru-RU', {
         <h1>Аренда залов</h1>
         <p>Два танцевальных зала с почасовой арендой в центре Санкт‑Петербурга.</p>
         <p class="rental-address">{studioContact.address} · метро «Садовая»</p>
-        <a class="action-button" href="#rental-halls">Проверить свободное время <span aria-hidden="true">↓</span></a>
       </header>
       <aside class="morning-rate" aria-labelledby="morning-title">
         <h2 id="morning-title">Утренний тариф</h2>
@@ -43,8 +42,11 @@ const price = new Intl.NumberFormat('ru-RU', {
     <section class="available-halls" id="rental-halls" aria-labelledby="rental-halls-title" tabindex="-1">
       <h2 id="rental-halls-title">Выберите зал</h2>
       <p class="rental-note">В AppEvent можно проверить свободные часы и выбрать удобное время.</p>
+      <noscript>
+        <p><a class="action-button" href={hallBookingFallback}>Открыть AppEvent</a> и выбрать «Арендовать помещение».</p>
+      </noscript>
       <div class="rental-halls">
-        {rentalHalls.map(({ id, name, hourlyRate, description, photoLabel, bookingLabel }) => (
+        {rentalHalls.map(({ id, name, areaSquareMeters, description, bookingLabel }) => (
           <section class="rental-card" aria-labelledby={`rent-${id}`}>
             <Image
               src={previews[id].src}
@@ -54,15 +56,9 @@ const price = new Intl.NumberFormat('ru-RU', {
               format="webp"
             />
             <div class="rental-card-content">
-              <div class="rental-card-heading">
-                <h3 id={`rent-${id}`}>{name}</h3>
-                <p class="rental-price">{price.format(hourlyRate)}<span> / час</span></p>
-              </div>
+              <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
               <p>{description}</p>
-              <div class="rental-card-actions">
-                <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel}>Забронировать <span aria-hidden="true">↗</span></a>
-                <a class="gallery-link" href={`/rent/photos/#${id}`}>{photoLabel}</a>
-              </div>
+              <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel}>Забронировать <span aria-hidden="true">↗</span></a>
             </div>
           </section>
         ))}
@@ -83,7 +79,7 @@ const price = new Intl.NumberFormat('ru-RU', {
 
       <details>
         <summary>Как забронировать зал?</summary>
-        <p>Нажмите «Забронировать» рядом с нужным залом. В AppEvent выберите зал, дату и свободное время. Доступна разовая и регулярная аренда.</p>
+        <p>Нажмите «Забронировать» рядом с нужным залом. В открывшемся календаре AppEvent выберите дату и свободное время. Доступна разовая и регулярная аренда.</p>
       </details>
       <details>
         <summary>Что входит во время аренды и можно ли его продлить?</summary>
@@ -103,8 +99,7 @@ const price = new Intl.NumberFormat('ru-RU', {
         <summary>Какие правила действуют в залах?</summary>
         <p>В зале могут находиться до 25 человек, включая организатора. Используйте зал по согласованному назначению, берегите оборудование, зеркала и напольное покрытие. Соблюдайте чистоту, общественный порядок и правила пожарной безопасности. Освободите зал к концу забронированного времени.</p>
       </details>
-
-      <p class="rental-contact">Вопросы по аренде <a class="gallery-link" href={studioContact.phoneHref}>{studioContact.phone}</a></p>
     </section>
   </div>
+  <script slot="body-end" is:inline id="aeWidgetScript" src={hallWidgetScript} async charset="UTF-8"></script>
 </SiteLayout>

@@ -42,17 +42,13 @@ body.interior {
   color: var(--color-gold);
 }
 
-.action-button,
-.gallery-link {
+.action-button {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
   min-block-size: 2.75rem;
   font-size: var(--font-size-button);
   font-weight: var(--weight-semibold);
-}
-
-.action-button {
   padding: 0.45rem 1.125rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -65,34 +61,21 @@ body.interior {
   background-color: #af1231;
 }
 
-:is(.school-intro, .rental-intro) .action-button {
+.school-intro .action-button {
   margin-block-start: 1.25rem;
 }
 
-.gallery-link {
-  color: var(--color-gold);
-  text-underline-offset: 0.22em;
-}
-
-.gallery-link:hover {
-  color: var(--color-text);
-}
-
-.gallery-back {
-  margin-block-end: 0.75rem;
-}
-
-:is(.school-section, .available-halls, .rental-terms, .rental-faq, .gallery-section) {
+:is(.school-section, .available-halls, .rental-terms, .rental-faq) {
   margin-block-start: var(--section-gap);
   scroll-margin-block-start: 1rem;
 }
 
-:is(.school-teachers, .rental-summary, .rental-halls, .gallery-photos) {
+:is(.school-teachers, .rental-summary, .rental-halls) {
   display: grid;
   gap: clamp(1rem, 2vw, 1.5rem);
 }
 
-:is(.school-teachers, .rental-halls, .gallery-photos) {
+:is(.school-teachers, .rental-halls) {
   margin-block-start: 1rem;
 }
 
@@ -181,15 +164,14 @@ body.interior {
   outline-offset: 3px;
 }
 
-:is(.rental-card, .morning-rate, .rental-terms),
-.gallery-photos a {
+:is(.rental-card, .morning-rate, .rental-terms) {
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--panel-radius);
   background: linear-gradient(140deg, var(--color-surface), var(--panel-dark) 72%);
 }
 
-:is(.school-teacher > img, .rental-card > img, .gallery-photos img) {
+:is(.school-teacher > img, .rental-card > img) {
   display: block;
   width: 100%;
   height: auto;
@@ -224,7 +206,7 @@ body.interior {
   margin-block: 0.5rem 0;
 }
 
-:is(.rental-note, .rental-contact, .school-teacher p, .rental-card-content > p, .rental-faq details p) {
+:is(.rental-note, .school-teacher p, .rental-card-content > p, .rental-faq details p) {
   color: var(--color-muted);
 }
 
@@ -260,23 +242,12 @@ body.interior {
   object-fit: cover;
 }
 
-.rental-card-heading,
-.rental-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+.rental-card-area {
+  font-size: clamp(1.375rem, 3vw, 2rem);
+  white-space: nowrap;
 }
 
-.rental-card-heading p {
-  margin: 0;
-  color: var(--color-gold);
-  font-weight: var(--weight-semibold);
-}
-
-.rental-card-actions {
-  justify-content: flex-start;
+.rental-card-content > .action-button {
   margin-block-start: 1rem;
 }
 
@@ -311,12 +282,8 @@ body.interior {
   margin-block: 0 0.875rem;
 }
 
-.gallery-photos a:hover {
-  border-color: var(--color-gold);
-}
-
 @media (min-width: 48rem) {
-  :is(.gallery-photos, .rental-halls, .school-teachers) {
+  :is(.rental-halls, .school-teachers) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -334,9 +301,7 @@ body.interior {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .action-button,
-  .gallery-link,
-  .gallery-photos a {
-    transition: background-color 250ms ease, color 250ms ease, border-color 250ms ease;
+  .action-button {
+    transition: background-color 250ms ease;
   }
 }
