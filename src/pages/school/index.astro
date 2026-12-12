@@ -1,19 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import bachataCover from '../../assets/class-bachata.webp';
-import zumbaCover from '../../assets/class-zumba.webp';
 import directorPortrait from '../../assets/teacher-batenkova-borke.webp';
 import choreographerPortrait from '../../assets/teacher-krivtsova.webp';
 import { schoolBookingUrl } from '../../config/appevent';
-import { schoolDirections, schoolTeachers } from '../../data/school';
+import { schoolTeachers } from '../../data/school';
+import { listSchoolPricePhotos, schoolPriceAlt } from '../../data/school-prices';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
 
-const covers = {
-  bachata: { src: bachataCover, sizes: '(min-width: 46rem) 34vw, 90vw' },
-  zumba: { src: zumbaCover, sizes: '(min-width: 46rem) 56vw, 90vw' },
-  stretching: undefined,
-} as const;
+const pricePhotos = await listSchoolPricePhotos();
 
 const portraits = {
   'batenkova-borke': directorPortrait,
@@ -23,7 +18,7 @@ const portraits = {
 
 <SiteLayout interior
   title="Школа танцев — Divine Dance by Kristina"
-  description="Бачата Lady Style, Zumba и растяжка в школе Divine Dance by Kristina в Санкт-Петербурге. Информация о преподавателях и запись через AppEvent."
+  description="Групповые и индивидуальные занятия в школе Divine Dance by Kristina в Санкт-Петербурге. Абонементы, преподаватели и запись через AppEvent."
 >
   <div class="container school-page">
     <header class="school-intro">
@@ -33,25 +28,24 @@ const portraits = {
       <a class="action-button" href={schoolBookingUrl}>Записаться в AppEvent <span aria-hidden="true">↗</span></a>
     </header>
 
-    <section class="school-section" aria-labelledby="school-program-title">
-      <h2 id="school-program-title">Направления</h2>
-      <div class="school-program">
-        {schoolDirections.map(({ id, name, description }) => {
-          const cover = covers[id];
-          return (
-            <section class:list={['school-class', { 'school-class-text': !cover }]} aria-labelledby={`class-${id}`}>
-              {cover && (
-                <Image src={cover.src} alt="" widths={[360, 640, 960, 1280]} sizes={cover.sizes} format="webp" />
-              )}
-              <div class="school-class-content">
-                <h3 id={`class-${id}`}>{name}</h3>
-                <p>{description}</p>
-              </div>
-            </section>
-          );
-        })}
-      </div>
+    <section class="school-section school-prices" aria-label="Абонементы">
+      {pricePhotos.map((name) => {
+        const src = `/school-prices/${encodeURIComponent(name)}`;
+        return (
+          <a href={src}>
+            <img {src} alt={schoolPriceAlt(name)} loading="lazy" decoding="async" />
+          </a>
+        );
+      })}
+      <Fragment set:html={'<!--# include virtual="/_school-prices-gallery.html" -->'} />
     </section>
+
+    <dialog class="school-price-viewer" aria-label="Просмотр абонемента">
+      <form method="dialog">
+        <button type="submit" class="school-price-close" aria-label="Закрыть просмотр" autofocus>×</button>
+      </form>
+      <div class="school-price-stage"></div>
+    </dialog>
 
     <section class="school-section" aria-labelledby="school-teachers-title">
       <h2 id="school-teachers-title">Преподаватели</h2>
@@ -69,3 +63,41 @@ const portraits = {
     </section>
   </div>
 </SiteLayout>
+
+<script>
+  const gallery = document.querySelector('.school-prices');
+  const viewer = document.querySelector<HTMLDialogElement>('.school-price-viewer');
+  const stage = viewer?.querySelector('.school-price-stage');
+
+  if (gallery && viewer && typeof viewer.showModal === 'function' && stage) {
+    let activeLink: HTMLAnchorElement | null = null;
+
+    gallery.addEventListener('click', (event) => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0
+        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!(event.target instanceof Element)) return;
+
+      const link = event.target.closest<HTMLAnchorElement>('a');
+      const thumbnail = link?.querySelector('img');
+      if (!link || !thumbnail) return;
+
+      const photo = new Image();
+      photo.src = link.href;
+      photo.alt = thumbnail.alt;
+      stage.replaceChildren(photo);
+      viewer.showModal();
+      activeLink = link;
+      event.preventDefault();
+    });
+
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) viewer.close();
+    });
+
+    viewer.addEventListener('close', () => {
+      stage.replaceChildren();
+      activeLink?.focus({ preventScroll: true });
+      activeLink = null;
+    });
+  }
+</script>
