@@ -1,0 +1,237 @@
+---
+import { listRoomPhotos } from '../data/room-photos';
+import PhotoViewer from './PhotoViewer.astro';
+
+interface Props {
+  folder: 'large' | 'small';
+  name: string;
+}
+
+const { folder, name } = Astro.props;
+const photos = await listRoomPhotos(folder);
+const trackId = `room-photos-${folder}`;
+const steps = [
+  { delta: -1, label: 'Предыдущее фото', arrow: '‹' },
+  { delta: 1, label: 'Следующее фото', arrow: '›' },
+];
+---
+
+<div class="room-photos" role="group" aria-label={`Фотографии — ${name}`}>
+  <div class="room-photo-track" id={trackId} tabindex="0">
+    {photos.map(({ slug }, index) => {
+      const src = `/rooms-photo/${folder}/${slug}`;
+      return (
+        <a href={src}>
+          <img {src} alt={`${name}, фото ${index + 1}`} loading="lazy" decoding="async" />
+        </a>
+      );
+    })}
+    <Fragment set:html={`<!--# include virtual="/_room-photos-${folder}.html" -->`} />
+  </div>
+  <p class="room-photo-placeholder">Фото зала скоро появятся</p>
+  <div class="room-photo-controls" data-carousel-controls hidden>
+    {steps.map(({ delta, label, arrow }) => (
+      <button type="button" aria-controls={trackId} aria-label={label} data-step={delta}>
+        <span aria-hidden="true">{arrow}</span>
+      </button>
+    ))}
+  </div>
+  <PhotoViewer id={`room-photo-viewer-${folder}`} label={`Просмотр фотографий — ${name}`}>
+    <div class="room-photo-controls" data-viewer-controls hidden>
+      {steps.map(({ delta, label, arrow }) => (
+        <button type="button" aria-label={label} data-step={delta}>
+          <span aria-hidden="true">{arrow}</span>
+        </button>
+      ))}
+    </div>
+  </PhotoViewer>
+</div>
+
+<style>
+  .room-photos {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(140deg, var(--color-surface), var(--color-bg));
+  }
+
+  .room-photo-track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .room-photo-track :global(a) {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    cursor: zoom-in;
+  }
+
+  .room-photo-track :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .room-photo-track:focus-visible,
+  .room-photo-track :global(a:focus-visible) {
+    outline: 2px solid var(--color-gold);
+    outline-offset: -3px;
+  }
+
+  .room-photo-placeholder {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  .room-photo-track:not(:has(a)),
+  .room-photo-track:has(a) + .room-photo-placeholder {
+    display: none;
+  }
+
+  .room-photos :global(.photo-viewer-stage) {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .room-photo-controls:not([hidden]) {
+    position: absolute;
+    inset-inline: 0.75rem;
+    inset-block-start: 50%;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .room-photo-controls button {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--color-gold);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .room-photo-controls button:hover {
+    background: var(--color-surface);
+  }
+
+  .room-photo-controls button:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const gallery of document.querySelectorAll('.room-photos')) {
+    const track = gallery.querySelector<HTMLElement>('.room-photo-track');
+    const controls = gallery.querySelector<HTMLElement>('[data-carousel-controls]');
+    if (!track || !controls) continue;
+
+    const links = [...track.querySelectorAll<HTMLAnchorElement>('a')];
+    const count = links.length;
+    if (count === 0) continue;
+
+    const wrap = (index: number) => (index + count) % count;
+    if (count > 1) {
+      controls.hidden = false;
+      for (const button of controls.querySelectorAll('button')) {
+        button.addEventListener('click', () => {
+          const width = track.clientWidth;
+          const current = Math.round(track.scrollLeft / width);
+          const next = wrap(current + Number(button.dataset.step));
+          track.scrollTo({ left: next * width, behavior: motion.matches ? 'auto' : 'smooth' });
+        });
+      }
+    }
+
+    const viewer = gallery.querySelector<HTMLDialogElement>('.photo-viewer');
+    const stage = viewer?.querySelector<HTMLElement>('.photo-viewer-stage');
+    const viewerControls = viewer?.querySelector<HTMLElement>('[data-viewer-controls]');
+    if (!viewer || typeof viewer.showModal !== 'function' || !stage || !viewerControls) continue;
+
+    let activePhoto: HTMLImageElement | null = null;
+    let activeIndex = 0;
+    const show = (index: number) => {
+      const photo = links[index].querySelector('img');
+      if (!photo) return;
+      if (activePhoto) links[activeIndex].append(activePhoto);
+      activeIndex = index;
+      activePhoto = photo;
+      stage.append(photo);
+    };
+
+    links.forEach((link, index) => {
+      link.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey
+          || event.metaKey || event.shiftKey || viewer.open) return;
+        if (activePhoto) return;
+        show(index);
+        viewer.showModal();
+        event.preventDefault();
+      });
+    });
+
+    if (count > 1) {
+      const next = (delta: number) => show(wrap(activeIndex + delta));
+      viewerControls.hidden = false;
+      for (const button of viewerControls.querySelectorAll('button')) {
+        button.addEventListener('click', () => next(Number(button.dataset.step)));
+      }
+      viewer.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        next(event.key === 'ArrowRight' ? 1 : -1);
+      });
+
+      let touchStart: Touch | undefined;
+      stage.addEventListener('touchstart', (event) => {
+        const zoom = window.visualViewport?.scale ?? 1;
+        touchStart = event.touches.length === 1 && zoom <= 1 ? event.touches[0] : undefined;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (event) => {
+        const start = touchStart;
+        const end = event.changedTouches[0];
+        touchStart = undefined;
+        if (!start || !end) return;
+        const horizontal = end.clientX - start.clientX;
+        const vertical = end.clientY - start.clientY;
+        if (Math.abs(horizontal) > Math.max(45, Math.abs(vertical))) next(horizontal < 0 ? 1 : -1);
+      }, { passive: true });
+
+      stage.addEventListener('touchcancel', () => { touchStart = undefined; });
+    }
+
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      if (!activePhoto) return;
+      const link = links[activeIndex];
+      link.append(activePhoto);
+      activePhoto = null;
+      track.scrollLeft = track.clientWidth * activeIndex;
+      link.focus({ preventScroll: true });
+    });
+  }
+</script>

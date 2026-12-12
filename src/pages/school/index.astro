@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import directorPortrait from '../../assets/teacher-batenkova-borke.webp';
 import choreographerPortrait from '../../assets/teacher-krivtsova.webp';
+import PhotoViewer from '../../components/PhotoViewer.astro';
 import { schoolBookingUrl } from '../../config/appevent';
 import { schoolTeachers } from '../../data/school';
 import { listSchoolPricePhotos, schoolPriceAlt } from '../../data/school-prices';
@@ -40,12 +41,7 @@ const portraits = {
       <Fragment set:html={'<!--# include virtual="/_school-prices-gallery.html" -->'} />
     </section>
 
-    <dialog class="school-price-viewer" aria-label="Просмотр абонемента">
-      <form method="dialog">
-        <button type="submit" class="school-price-close" aria-label="Закрыть просмотр" autofocus>×</button>
-      </form>
-      <div class="school-price-stage"></div>
-    </dialog>
+    <PhotoViewer id="school-price-viewer" label="Просмотр абонемента" />
 
     <section class="school-section" aria-labelledby="school-teachers-title">
       <h2 id="school-teachers-title">Преподаватели</h2>
@@ -66,8 +62,8 @@ const portraits = {
 
 <script>
   const gallery = document.querySelector('.school-prices');
-  const viewer = document.querySelector<HTMLDialogElement>('.school-price-viewer');
-  const stage = viewer?.querySelector('.school-price-stage');
+  const viewer = document.querySelector<HTMLDialogElement>('#school-price-viewer');
+  const stage = viewer?.querySelector('.photo-viewer-stage');
 
   if (gallery && viewer && typeof viewer.showModal === 'function' && stage) {
     let activeLink: HTMLAnchorElement | null = null;

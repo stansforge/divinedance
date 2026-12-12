@@ -9,7 +9,7 @@
 !public/**
 !docker/
 !docker/nginx.conf
-!docker/school-prices-entrypoint.sh
+!docker/photo-galleries-entrypoint.sh
 
 **/.env*
 **/.npmrc

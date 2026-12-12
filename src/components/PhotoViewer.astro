@@ -1,0 +1,16 @@
+---
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<dialog {id} class="photo-viewer" aria-label={label}>
+  <form method="dialog">
+    <button type="submit" class="photo-viewer-close" aria-label="Закрыть просмотр" autofocus>×</button>
+  </form>
+  <div class="photo-viewer-stage"></div>
+  <slot />
+</dialog>

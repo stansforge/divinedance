@@ -1,17 +1,10 @@
 ---
-import { Image } from 'astro:assets';
-import largeOverview from '../../assets/hero-photo.webp';
-import smallOverview from '../../assets/hall-small.webp';
+import RoomPhotos from '../../components/RoomPhotos.astro';
 import { hallBookingFallback, hallBookingUrls, hallWidgetScript } from '../../config/appevent';
 import { studioContact } from '../../config/studio';
 import { morningRental, rentalHalls } from '../../data/rental';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
-
-const previews = {
-  'large-hall': { src: largeOverview, alt: 'Большой зал с длинной зеркальной стеной' },
-  'small-hall': { src: smallOverview, alt: 'Малый зал с зеркальной стеной' },
-};
 
 const price = new Intl.NumberFormat('ru-RU', {
   style: 'currency',
@@ -46,15 +39,9 @@ const price = new Intl.NumberFormat('ru-RU', {
         <p><a class="action-button" href={hallBookingFallback}>Открыть AppEvent</a> и выбрать «Арендовать помещение».</p>
       </noscript>
       <div class="rental-halls">
-        {rentalHalls.map(({ id, name, areaSquareMeters, description, bookingLabel }) => (
+        {rentalHalls.map(({ id, name, photoFolder, areaSquareMeters, description, bookingLabel }) => (
           <section class="rental-card" aria-labelledby={`rent-${id}`}>
-            <Image
-              src={previews[id].src}
-              alt={previews[id].alt}
-              widths={[360, 640, 960, 1200]}
-              sizes="(min-width: 46rem) 44vw, 90vw"
-              format="webp"
-            />
+            <RoomPhotos folder={photoFolder} {name} />
             <div class="rental-card-content">
               <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
               <p>{description}</p>

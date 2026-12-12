@@ -22,3 +22,6 @@ Thumbs.db
 
 /local-materials/
 /school_prices/
+/rooms_photo/*/*
+!/rooms_photo/large/.gitkeep
+!/rooms_photo/small/.gitkeep

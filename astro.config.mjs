@@ -2,6 +2,8 @@ import { mkdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 
 mkdirSync('school_prices', { recursive: true });
+mkdirSync('rooms_photo/large', { recursive: true });
+mkdirSync('rooms_photo/small', { recursive: true });
 
 export default defineConfig({
   output: 'static',

@@ -19,6 +19,7 @@ const { title, description, interior = false } = Astro.props;
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#190003" />
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
     <title>{title}</title>
   </head>
   <body class:list={{ interior }}>

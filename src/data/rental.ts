@@ -1,6 +1,7 @@
 export const rentalHalls = [
   {
     id: 'large-hall',
+    photoFolder: 'large',
     name: 'Большой зал',
     areaSquareMeters: 60,
     hourlyRate: 1100,
@@ -9,6 +10,7 @@ export const rentalHalls = [
   },
   {
     id: 'small-hall',
+    photoFolder: 'small',
     name: 'Малый зал',
     areaSquareMeters: 50,
     hourlyRate: 1000,
