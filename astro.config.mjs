@@ -1,9 +1,12 @@
 import { mkdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+import { roomPhotoDirectory } from './src/data/room-photos.ts';
+import { schoolPricesDirectory } from './src/data/school-prices.ts';
+import { localMedia } from './src/integrations/local-media.ts';
 
-mkdirSync('school_prices', { recursive: true });
-mkdirSync('rooms_photo/large', { recursive: true });
-mkdirSync('rooms_photo/small', { recursive: true });
+for (const directory of [schoolPricesDirectory, roomPhotoDirectory('large'), roomPhotoDirectory('small')]) {
+  mkdirSync(directory, { recursive: true });
+}
 
 export default defineConfig({
   output: 'static',
@@ -13,6 +16,9 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 4321,
+  },
+  vite: {
+    plugins: [localMedia],
   },
   devToolbar: {
     enabled: false,

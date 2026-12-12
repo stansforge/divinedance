@@ -2,8 +2,12 @@ import { createHash } from 'node:crypto';
 import { extname, resolve } from 'node:path';
 import { listPhotoFiles } from './photo-files';
 
+export function roomPhotoDirectory(folder: 'large' | 'small') {
+  return resolve('media', 'rooms_photo', folder);
+}
+
 export async function listRoomPhotos(folder: 'large' | 'small') {
-  const directory = resolve('rooms_photo', folder);
+  const directory = roomPhotoDirectory(folder);
   const names = await listPhotoFiles(directory);
 
   return names.map((name) => {

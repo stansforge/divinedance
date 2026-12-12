@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { listPhotoFiles } from './photo-files';
 
-export const schoolPricesDirectory = resolve('school_prices');
+export const schoolPricesDirectory = resolve('media', 'school_prices');
 
 export function listSchoolPricePhotos(): Promise<string[]> {
   return listPhotoFiles(schoolPricesDirectory);

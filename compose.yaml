@@ -6,9 +6,9 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-8082}:80"
     volumes:
-      - ./school_prices:/var/www-media/school-prices:ro
-      - ./rooms_photo/large:/var/www-media/rooms-photo/large:ro
-      - ./rooms_photo/small:/var/www-media/rooms-photo/small:ro
+      - ./media/school_prices:/var/www-media/school-prices:ro
+      - ./media/rooms_photo/large:/var/www-media/rooms-photo/large:ro
+      - ./media/rooms_photo/small:/var/www-media/rooms-photo/small:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
