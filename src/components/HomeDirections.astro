@@ -8,6 +8,7 @@ const directions = [
     id: 'school',
     title: 'Школа танцев',
     description: 'Групповые и индивидуальные занятия.',
+    linkLabel: 'Выбрать занятие',
     href: '/school/',
     image: schoolCover,
   },
@@ -15,6 +16,7 @@ const directions = [
     id: 'rent',
     title: 'Аренда залов',
     description: 'Два зала для занятий, репетиций и мероприятий.',
+    linkLabel: 'Забронировать зал',
     href: '/rent/',
     image: rentCover,
   },
@@ -22,7 +24,7 @@ const directions = [
 ---
 
 <section class="directions" aria-label="Направления студии" id="directions">
-  {directions.map(({ id, title, description, href, image }) => (
+  {directions.map(({ id, title, description, linkLabel, href, image }) => (
     <article class:list={['direction-card', id]} aria-labelledby={id + '-title'}>
       <Image
         class="cover"
@@ -34,8 +36,8 @@ const directions = [
       />
       <h2 id={id + '-title'}>{title}</h2>
       <p class="description">{description}</p>
-      <a class="more" {href} aria-label={'Подробнее — ' + title}>
-        Подробнее
+      <a class="more" {href}>
+        {linkLabel}
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
           stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2.5 8h10m-4-4 4 4-4 4" />

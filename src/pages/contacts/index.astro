@@ -1,0 +1,133 @@
+---
+import { studioContact } from '../../config/studio';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/interior.css';
+---
+
+<SiteLayout interior
+  title="Контакты — Divine Dance by Kristina"
+  description={`Адрес и контакты Divine Dance by Kristina. ${studioContact.city}, ${studioContact.address}, метро «${studioContact.metro}».`}
+>
+  <div class="container">
+    <header>
+      <p class="hero-location">{studioContact.city}</p>
+      <h1>Контакты</h1>
+    </header>
+
+    <div class="contact-panel">
+      <section aria-labelledby="contact-address">
+        <h2 id="contact-address">Как нас найти</h2>
+        <p class="street-address">{studioContact.address}</p>
+        <p class="metro">Метро «{studioContact.metro}»</p>
+        <a class="action-button" href={studioContact.mapUrl}>
+          Открыть в Яндекс Картах <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section aria-labelledby="contact-channels">
+        <h2 id="contact-channels">Связаться со студией</h2>
+        <address class="contact-details">
+          <a href={studioContact.phoneHref}>{studioContact.phone}</a>
+          <a href={`mailto:${studioContact.email}`}>{studioContact.email}</a>
+        </address>
+        <ul class="contact-messengers" aria-label="Мессенджеры">
+          <li><a href={studioContact.telegramUrl}>Telegram <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.whatsappUrl}>WhatsApp <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  .contact-panel {
+    --contact-padding: clamp(1.25rem, 3.5vw, 3rem);
+    display: grid;
+    max-inline-size: 64rem;
+    margin-block-start: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--panel-radius);
+    background: linear-gradient(120deg, var(--panel-dark), color-mix(in srgb, var(--color-bg) 85%, transparent));
+  }
+
+  .contact-panel section {
+    min-inline-size: 0;
+    padding: var(--contact-padding);
+  }
+
+  .contact-panel section + section {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .street-address {
+    margin: 1rem 0 0;
+    font-weight: var(--weight-semibold);
+  }
+
+  .metro {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+  }
+
+  .contact-panel .action-button,
+  .contact-messengers {
+    margin-block-start: 1.25rem;
+  }
+
+  .contact-details {
+    display: grid;
+    justify-items: start;
+    margin-block-start: 0.5rem;
+    font-style: normal;
+  }
+
+  .contact-details a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+    text-decoration-color: var(--color-gold);
+    text-underline-offset: 0.22em;
+  }
+
+  .contact-messengers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-block-end: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-messengers a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text);
+    font-size: var(--font-size-button);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+  }
+
+  .contact-details a:hover,
+  .contact-messengers a:hover {
+    color: var(--color-gold);
+  }
+
+  @media (min-width: 48rem) {
+    .contact-panel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-panel section + section {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border);
+    }
+  }
+</style>

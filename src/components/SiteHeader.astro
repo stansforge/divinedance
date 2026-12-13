@@ -5,13 +5,10 @@ const navigation: { label: string; href?: string }[] = [
   { label: 'Главная', href: '/' },
   { label: 'Школа танцев', href: '/school/' },
   { label: 'Аренда залов', href: '/rent/' },
-  { label: 'Расписание' },
   { label: 'О студии' },
-  { label: 'Контакты' },
+  { label: 'Контакты', href: '/contacts/' },
 ];
 const currentPath = Astro.url.pathname;
-const telegram = 'https://t.me/SPB_Tina_Borke';
-const whatsapp = 'https://wa.me/79006225693';
 ---
 
 <header class="site-header">
@@ -21,7 +18,16 @@ const whatsapp = 'https://wa.me/79006225693';
       <span class="brand-signature">by Kristina</span>
     </a>
 
-    <nav aria-label="Основная навигация">
+    <button class="header-menu-toggle" type="button" aria-label="Меню"
+      aria-controls="header-navigation header-contacts" aria-expanded="false" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path class="menu-icon" d="M4 6h16M4 12h16M4 18h16" />
+        <path class="close-icon" d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+
+    <nav id="header-navigation" aria-label="Основная навигация">
       <ul class="header-nav">
         {navigation.map(({ label, href }) => (
           <li>
@@ -33,7 +39,7 @@ const whatsapp = 'https://wa.me/79006225693';
       </ul>
     </nav>
 
-    <div class="header-contacts" role="group" aria-label="Связаться со студией">
+    <div class="header-contacts" id="header-contacts" role="group" aria-label="Связаться со студией">
       <a class="header-phone" href={studioContact.phoneHref}>
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z" />
@@ -42,13 +48,13 @@ const whatsapp = 'https://wa.me/79006225693';
       </a>
 
       <div class="header-messengers">
-        <a class="messenger" href={telegram} aria-label="Написать в Telegram" title="Telegram">
+        <a class="messenger" href={studioContact.telegramUrl} aria-label="Написать в Telegram" title="Telegram">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m21 4-5.3 16-5.1-4-3 3v-5l-4.6-2L21 4Z" />
             <path d="m7.6 14 9.2-6.2m-6.2 8.2 6.2-8.2" />
           </svg>
         </a>
-        <a class="messenger" href={whatsapp} aria-label="Написать в WhatsApp" title="WhatsApp">
+        <a class="messenger" href={studioContact.whatsappUrl} aria-label="Написать в WhatsApp" title="WhatsApp">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.6L3 20.5 4.3 16a8.6 8.6 0 1 1 16.2-4.4Z" />
             <path d="M9 8.2c-.7 0-1 .6-1 1.2 0 2.5 3.2 5.6 5.7 5.6.7 0 1.1-.4 1.3-1.1l-1.9-1.2-.8.8a6.6 6.6 0 0 1-2.7-2.7l.7-.7L9 8.2Z" />
@@ -58,3 +64,24 @@ const whatsapp = 'https://wa.me/79006225693';
     </div>
   </div>
 </header>
+
+<script>
+  const menuToggle = document.querySelector<HTMLButtonElement>('.header-menu-toggle');
+
+  if (menuToggle) {
+    menuToggle.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!expanded));
+    });
+
+    menuToggle.closest('header')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true'
+        && menuToggle.getClientRects().length > 0) {
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.focus();
+      }
+    });
+
+    menuToggle.hidden = false;
+  }
+</script>
