@@ -1,0 +1,18 @@
+name: divinedance-preview
+
+services:
+  web:
+    image: "${DIVINEDANCE_IMAGE:?Set DIVINEDANCE_IMAGE to the release image}"
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - /opt/divinedance/media/school_prices:/var/www-media/school-prices:ro
+      - /opt/divinedance/media/rooms_photo/large:/var/www-media/rooms-photo/large:ro
+      - /opt/divinedance/media/rooms_photo/small:/var/www-media/rooms-photo/small:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

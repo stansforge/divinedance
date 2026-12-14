@@ -1,0 +1,58 @@
+name: Publish Divine Dance image
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    if: github.repository == 'stansforge/divinedance'
+    runs-on: ${{ vars.DIVINEDANCE_VPS_ARCH == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      IMAGE: ghcr.io/stansforge/divinedance
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Check and build Astro
+        run: |
+          npm ci
+          npm run check
+          npm run build
+
+      - name: Build and publish the commit image
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VPS_ARCH: ${{ vars.DIVINEDANCE_VPS_ARCH || 'amd64' }}
+        run: |
+          case "$VPS_ARCH" in
+            amd64|arm64) ;;
+            *) printf 'Unsupported DIVINEDANCE_VPS_ARCH: %s\n' "$VPS_ARCH" >&2; exit 1 ;;
+          esac
+
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          metadata="$RUNNER_TEMP/divinedance-image.json"
+          docker buildx build --platform "linux/$VPS_ARCH" --push \
+            --tag "$IMAGE:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --metadata-file "$metadata" .
+
+          digest=$(jq -er '."containerimage.digest" | strings | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
+          printf '**Образ:** %s:%s\n\n**Digest для ручного деплоя:** %s\n' "$IMAGE" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
