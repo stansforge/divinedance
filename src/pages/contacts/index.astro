@@ -24,12 +24,13 @@ import '../../styles/interior.css';
       <section aria-labelledby="contact-channels">
         <h2 id="contact-channels">Связаться со студией</h2>
         <address class="contact-details">
-          <a href={studioContact.phoneHref}>{studioContact.phone}</a>
+          <a href={studioContact.phoneHref} data-metrika-goal="phone_click">{studioContact.phone}</a>
           <a href={`mailto:${studioContact.email}`}>{studioContact.email}</a>
         </address>
         <ul class="contact-messengers" aria-label="Мессенджеры">
-          <li><a href={studioContact.telegramUrl}>Telegram <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.telegramUrl} data-metrika-goal="telegram_click">Telegram <span aria-hidden="true">↗</span></a></li>
           <li><a href={studioContact.whatsappUrl}>WhatsApp <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.vkUrl} data-metrika-goal="vk_click">ВКонтакте <span aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
     </div>

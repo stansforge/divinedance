@@ -33,7 +33,7 @@ import '../../styles/interior.css';
             <div class="rental-card-content">
               <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
               <p>{description}</p>
-              <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel}>Забронировать <span aria-hidden="true">↗</span></a>
+              <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel} data-metrika-goal="hall_booking_click">Забронировать <span aria-hidden="true">↗</span></a>
             </div>
           </section>
         ))}

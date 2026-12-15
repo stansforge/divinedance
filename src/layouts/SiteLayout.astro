@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import hallImage from '../assets/hall-large-equipment.webp';
 import schoolImage from '../assets/home-school.webp';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { siteName, sitePages, siteUrl, type SitePage } from '../config/site';
 import { structuredData } from '../data/structured-data';
@@ -55,6 +56,127 @@ const schema = JSON.stringify(structuredData(page, imageUrl)).replaceAll('<', '\
     <main>
       <slot />
     </main>
+    <AnalyticsConsent />
     <slot name="body-end" />
   </body>
 </html>
+
+<script>
+  type Consent = 'granted' | 'denied';
+  type Metrika = ((id: number, method: string, value?: unknown) => void) & {
+    a?: IArguments[];
+    l?: number;
+  };
+
+  const counterId = 115116984;
+  const storageKey = 'divinedance-analytics-consent';
+  const disableKey = `disableYaCounter${counterId}` as const;
+  const analyticsWindow = window as Window & {
+    ym?: Metrika;
+    divineDanceMetrikaInitialized?: boolean;
+    [disableKey]?: boolean;
+  };
+
+  function readConsent(): Consent | null {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved === 'granted' || saved === 'denied' ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function initMetrika() {
+    if (analyticsWindow.divineDanceMetrikaInitialized) return;
+    analyticsWindow.divineDanceMetrikaInitialized = true;
+    if (!analyticsWindow.ym) {
+      // The official tag consumes calls queued on window.ym until tag.js loads.
+      const queue: Metrika = function () {
+        (queue.a ??= []).push(arguments);
+      };
+      queue.l = Date.now();
+      analyticsWindow.ym = queue;
+    }
+
+    const tagUrl = `https://mc.yandex.ru/metrika/tag.js?id=${counterId}`;
+    if (!Array.from(document.scripts).some((script) => script.src === tagUrl)) {
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = tagUrl;
+      tag.referrerPolicy = 'no-referrer';
+      document.head.append(tag);
+    }
+
+    analyticsWindow.ym(counterId, 'init', {
+      ssr: true,
+      clickmap: false,
+      webvisor: false,
+      ecommerce: false,
+      accurateTrackBounce: true,
+      trackLinks: false,
+      url: location.origin + location.pathname,
+      referrer: document.referrer ? new URL(document.referrer).origin : '',
+    });
+  }
+
+  const settings = document.querySelector<HTMLButtonElement>('#analytics-settings');
+  const panel = document.querySelector<HTMLElement>('#analytics-consent');
+
+  if (settings && panel) {
+    const showConsent = (open: boolean) => {
+      panel.hidden = !open;
+      settings.setAttribute('aria-expanded', String(open));
+    };
+
+    let consent = readConsent();
+    analyticsWindow[disableKey] = consent !== 'granted';
+    if (consent === 'granted') initMetrika();
+    settings.hidden = false;
+    showConsent(consent === null);
+
+    settings.addEventListener('click', () => {
+      const open = panel.hasAttribute('hidden');
+      showConsent(open);
+      if (open) panel.querySelector<HTMLElement>('h2')?.focus();
+    });
+
+    function updateConsent(next: Consent | null) {
+      const wasGranted = consent === 'granted';
+      consent = next;
+      analyticsWindow[disableKey] = consent !== 'granted';
+      if (consent === 'granted') initMetrika();
+      if (wasGranted && consent !== 'granted') location.reload();
+    }
+
+    for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]')) {
+      button.addEventListener('click', () => {
+        const choice = button.dataset.analyticsChoice === 'granted' ? 'granted' : 'denied';
+        try {
+          localStorage.setItem(storageKey, choice);
+        } catch {
+          // The choice can still be applied to this page when storage is unavailable.
+        }
+        updateConsent(choice);
+        showConsent(false);
+        settings.focus({ preventScroll: true });
+      });
+    }
+
+    window.addEventListener('storage', (event) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      updateConsent(readConsent());
+      showConsent(consent === null);
+    });
+
+    function trackClick(event: MouseEvent) {
+      if (consent !== 'granted' || !(event.target instanceof Element)) return;
+      const goal = event.target.closest<HTMLElement>('[data-metrika-goal]')?.dataset.metrikaGoal;
+      if (goal) analyticsWindow.ym?.(counterId, 'reachGoal', goal);
+    }
+
+    document.addEventListener('click', trackClick, { capture: true });
+    document.addEventListener('auxclick', (event) => {
+      if (event.button === 1) trackClick(event);
+    }, { capture: true });
+  }
+</script>
