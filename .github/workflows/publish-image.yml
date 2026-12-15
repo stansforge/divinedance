@@ -4,15 +4,22 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
+
+concurrency:
+  group: divinedance-production
+  cancel-in-progress: false
 
 jobs:
   publish:
     if: github.repository == 'stansforge/divinedance'
     runs-on: ${{ vars.DIVINEDANCE_VPS_ARCH == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
     env:
       IMAGE: ghcr.io/stansforge/divinedance
 
@@ -35,6 +42,7 @@ jobs:
           npm run build
 
       - name: Build and publish the commit image
+        id: image
         shell: bash
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,4 +63,44 @@ jobs:
             --metadata-file "$metadata" .
 
           digest=$(jq -er '."containerimage.digest" | strings | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
           printf '**Образ:** %s:%s\n\n**Digest для ручного деплоя:** %s\n' "$IMAGE" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: publish
+    if: github.repository == 'stansforge/divinedance' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - name: Run the restricted Divine Dance deployment
+        shell: bash
+        env:
+          DIGEST: ${{ needs.publish.outputs.digest }}
+          VPS_HOST: ${{ vars.DIVINEDANCE_SSH_HOST }}
+          VPS_USER: ${{ vars.DIVINEDANCE_SSH_USER }}
+          VPS_PORT: ${{ vars.DIVINEDANCE_SSH_PORT || '22' }}
+          VPS_KEY: ${{ secrets.DIVINEDANCE_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.DIVINEDANCE_SSH_KNOWN_HOSTS }}
+        run: |
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            printf 'Provide the sha256 digest from the publication job.\n' >&2
+            exit 1
+          fi
+          : "${VPS_HOST:?Missing DIVINEDANCE_SSH_HOST}"
+          : "${VPS_USER:?Missing DIVINEDANCE_SSH_USER}"
+          : "${VPS_KEY:?Missing DIVINEDANCE_SSH_KEY}"
+          : "${VPS_KNOWN_HOSTS:?Missing DIVINEDANCE_SSH_KNOWN_HOSTS}"
+
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+
+          ssh -F /dev/null -n -T -p "$VPS_PORT" -i "$ssh_dir/key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o ClearAllForwardings=yes \
+            -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            -l "$VPS_USER" -- "$VPS_HOST" "deploy $DIGEST"
