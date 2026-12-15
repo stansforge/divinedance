@@ -8,17 +8,14 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
 ---
 
-<SiteLayout interior
-  title="Почасовая аренда залов — Divine Dance by Kristina"
-  description="Почасовая аренда большого и малого залов Divine Dance by Kristina на Казначейской улице в Санкт-Петербурге."
->
+<SiteLayout page="rent" interior>
   <div class="container rental-page">
     <div class="rental-summary">
       <header class="rental-intro">
         <p class="hero-location">Санкт-Петербург</p>
-        <h1>Аренда залов</h1>
-        <p>Два танцевальных зала с почасовой арендой в центре Санкт‑Петербурга.</p>
-        <p class="rental-address">{studioContact.address} · метро «{studioContact.metro}»</p>
+        <h1>Почасовая аренда залов</h1>
+        <p>Два зала для танцев, репетиций, тренировок, лекций и мастер-классов в центре Санкт-Петербурга.</p>
+        <p class="rental-address"><a href="/contacts/">{studioContact.address}</a> · метро «{studioContact.metro}»</p>
       </header>
       <RentalTariffs />
     </div>

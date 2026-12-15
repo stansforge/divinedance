@@ -4,10 +4,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
 ---
 
-<SiteLayout interior
-  title="Контакты — Divine Dance by Kristina"
-  description={`Адрес и контакты Divine Dance by Kristina. ${studioContact.city}, ${studioContact.address}, метро «${studioContact.metro}».`}
->
+<SiteLayout page="contacts" interior>
   <div class="container">
     <header>
       <p class="hero-location">{studioContact.city}</p>

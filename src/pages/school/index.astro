@@ -4,7 +4,7 @@ import directorPortrait from '../../assets/teacher-batenkova-borke.webp';
 import choreographerPortrait from '../../assets/teacher-krivtsova.webp';
 import PhotoViewer from '../../components/PhotoViewer.astro';
 import { schoolBookingUrl } from '../../config/appevent';
-import { schoolTeachers } from '../../data/school';
+import { schoolPrograms, schoolTeachers } from '../../data/school';
 import { listSchoolPricePhotos, schoolPriceAlt } from '../../data/school-prices';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
@@ -17,16 +17,13 @@ const portraits = {
 };
 ---
 
-<SiteLayout interior
-  title="Школа танцев — Divine Dance by Kristina"
-  description="Групповые и индивидуальные занятия в школе Divine Dance by Kristina в Санкт-Петербурге. Абонементы, преподаватели и запись через AppEvent."
->
+<SiteLayout page="school" interior>
   <div class="container school-page">
     <header class="school-intro">
       <p class="hero-location">Санкт-Петербург</p>
-      <h1>Школа танцев</h1>
-      <p>Групповые и индивидуальные занятия в центре Санкт‑Петербурга.</p>
-      <a class="action-button" href={schoolBookingUrl}>Записаться в AppEvent <span aria-hidden="true">↗</span></a>
+      <h1>Женская школа танцев</h1>
+      <p>Групповые и индивидуальные занятия в центре Санкт-Петербурга, рядом с метро «Садовая».</p>
+      <a class="action-button" href={schoolBookingUrl}>Расписание и запись в AppEvent <span aria-hidden="true">↗</span></a>
     </header>
 
     <section class="school-section school-prices" aria-label="Абонементы">
@@ -43,12 +40,24 @@ const portraits = {
 
     <PhotoViewer id="school-price-viewer" label="Просмотр абонемента" />
 
+    <section class="school-section" aria-labelledby="school-programs-title">
+      <h2 id="school-programs-title">Направления</h2>
+      <ul class="school-programs">
+        {schoolPrograms.map(({ id, name, description }) => (
+          <li id={id}>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <section class="school-section" aria-labelledby="school-teachers-title">
       <h2 id="school-teachers-title">Преподаватели</h2>
       <div class="school-teachers">
         {schoolTeachers.map(({ id, name, role }) => (
           <section class="school-teacher" aria-labelledby={`teacher-${id}`}>
-            <Image src={portraits[id]} alt="" widths={[144, 240, 400]} sizes="(min-width: 46rem) 160px, 28vw" format="webp" />
+            <Image src={portraits[id]} alt={`На фото ${name}`} widths={[144, 240, 400]} sizes="(min-width: 46rem) 160px, 28vw" format="webp" />
             <div>
               <h3 id={`teacher-${id}`}>{name}</h3>
               <p>{role}</p>

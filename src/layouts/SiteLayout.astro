@@ -1,14 +1,30 @@
 ---
+import { getImage } from 'astro:assets';
+import hallImage from '../assets/hall-large-equipment.webp';
+import schoolImage from '../assets/home-school.webp';
 import SiteHeader from '../components/SiteHeader.astro';
+import { siteName, sitePages, siteUrl, type SitePage } from '../config/site';
+import { structuredData } from '../data/structured-data';
 import '../styles/global.css';
 
 interface Props {
-  title: string;
-  description: string;
+  page: SitePage;
   interior?: boolean;
 }
 
-const { title, description, interior = false } = Astro.props;
+const { page, interior = false } = Astro.props;
+const { path, title, description } = sitePages[page];
+const canonical = new URL(path, Astro.site ?? siteUrl).href;
+const imageAlt = page === 'rent' ? 'Большой зал Divine Dance' : 'Обложка школы танцев Divine Dance';
+const socialImage = await getImage({
+  src: page === 'rent' ? hallImage : schoolImage,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpeg',
+});
+const imageUrl = new URL(socialImage.src, canonical).href;
+const schema = JSON.stringify(structuredData(page, imageUrl)).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -16,11 +32,23 @@ const { title, description, interior = false } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#190003" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={schema}></script>
   </head>
   <body class:list={{ interior }}>
     <SiteHeader />
