@@ -1,0 +1,30 @@
+{
+  "morning": {
+    "days": "Будни",
+    "from": "10:00",
+    "to": "12:00",
+    "largeHall": 650,
+    "smallHall": 650
+  },
+  "daytime": {
+    "days": "Будни",
+    "from": "12:00",
+    "to": "17:00",
+    "largeHall": 900,
+    "smallHall": 900
+  },
+  "evening": {
+    "days": "Будни",
+    "from": "17:00",
+    "to": "22:00",
+    "largeHall": 1100,
+    "smallHall": 1000
+  },
+  "weekend": {
+    "days": "Выходные",
+    "from": "10:00",
+    "to": "22:00",
+    "largeHall": 1100,
+    "smallHall": 1000
+  }
+}

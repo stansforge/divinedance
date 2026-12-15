@@ -10,6 +10,7 @@
 !docker/
 !docker/nginx.conf
 !docker/photo-galleries-entrypoint.sh
+!docker/tariff-values.jq
 
 **/.env*
 **/.npmrc

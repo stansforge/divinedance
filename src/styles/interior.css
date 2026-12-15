@@ -7,6 +7,7 @@ body.interior {
 .interior .container {
   --panel-dark: #30060c;
   --panel-cream: #f3deca;
+  --panel-cream-gradient: linear-gradient(135deg, #f8e9da, var(--panel-cream));
   --panel-radius: clamp(0.875rem, 1.65vw, 1.5rem);
   --section-gap: clamp(2.5rem, 6vw, 5rem);
   width: min(var(--content-width), 100% - var(--space-page) * 2);
@@ -106,7 +107,7 @@ body.interior {
   height: auto;
 }
 
-:root:has(.photo-viewer[open]) {
+:root:has(:is(.photo-viewer, .tariffs-dialog)[open]) {
   overflow: hidden;
 }
 
@@ -215,7 +216,7 @@ body.interior {
 }
 
 :is(.morning-rate, .rental-terms) {
-  background: linear-gradient(135deg, #f8e9da, var(--panel-cream));
+  background: var(--panel-cream-gradient);
   color: var(--color-bg);
 }
 

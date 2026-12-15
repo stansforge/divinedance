@@ -1,16 +1,11 @@
 ---
+import RentalTariffs from '../../components/RentalTariffs.astro';
 import RoomPhotos from '../../components/RoomPhotos.astro';
 import { hallBookingFallback, hallBookingUrls, hallWidgetScript } from '../../config/appevent';
 import { studioContact } from '../../config/studio';
-import { morningRental, rentalHalls } from '../../data/rental';
+import { rentalHalls } from '../../data/rental';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
-
-const price = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  maximumFractionDigits: 0,
-});
 ---
 
 <SiteLayout interior
@@ -25,11 +20,7 @@ const price = new Intl.NumberFormat('ru-RU', {
         <p>Два танцевальных зала с почасовой арендой в центре Санкт‑Петербурга.</p>
         <p class="rental-address">{studioContact.address} · метро «{studioContact.metro}»</p>
       </header>
-      <aside class="morning-rate" aria-labelledby="morning-title">
-        <h2 id="morning-title">Утренний тариф</h2>
-        <p class="rental-price">{price.format(morningRental.hourlyRate)}<span> / час</span></p>
-        <p>Ежедневно с <time>{morningRental.from}</time> до <time>{morningRental.to}</time> в обоих залах.</p>
-      </aside>
+      <RentalTariffs />
     </div>
 
     <section class="available-halls" id="rental-halls" aria-labelledby="rental-halls-title" tabindex="-1">

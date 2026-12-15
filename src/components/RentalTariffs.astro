@@ -1,0 +1,236 @@
+---
+import { rentalHalls } from '../data/rental';
+import { readRentalTariffs, rentalTariffPeriods } from '../data/tariffs';
+
+const tariffs = readRentalTariffs();
+const price = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  maximumFractionDigits: 0,
+});
+const { morning } = tariffs;
+const morningPrice = price.format(Math.min(morning.largeHall, morning.smallHall));
+const morningRate = morning.largeHall === morning.smallHall ? morningPrice : `от ${morningPrice}`;
+
+function tariffText(key: string, value: string) {
+  const variable = `rent_tariff_${key}`;
+  // SSI overrides the static Astro value when this page is served by Nginx.
+  return `<!--# if expr="$${variable}" --><!--# echo var="${variable}" --><!--# else -->${value}<!--# endif -->`;
+}
+---
+
+<Fragment set:html={'<!--# include virtual="/_rent-tariffs-values.html" wait="yes" -->'} />
+<div class="rental-tariffs">
+  <aside class="morning-rate" aria-labelledby="morning-title">
+    <h2 id="morning-title">Утренний тариф</h2>
+    <p class="rental-price"><Fragment set:html={tariffText('morning_rate', morningRate)} /><span> / час</span></p>
+    <p><Fragment set:html={tariffText('morning_days', morning.days)} /> · <time><Fragment set:html={tariffText('morning_from', morning.from)} /></time>–<time><Fragment set:html={tariffText('morning_to', morning.to)} /></time> · любой зал</p>
+  </aside>
+
+  <button type="button" class="action-button tariffs-trigger" aria-haspopup="dialog" aria-controls="tariffs-dialog" hidden>
+    Смотреть все тарифы
+  </button>
+  <details class="tariffs-disclosure">
+    <summary class="action-button">Смотреть все тарифы</summary>
+    <div class="tariffs-list">
+      <h2 id="tariffs-title">Тарифы аренды залов</h2>
+      <table class="tariffs-table" aria-labelledby="tariffs-title">
+        <thead>
+          <tr>
+            <th scope="col">День и время</th>
+            {rentalHalls.map(({ name, areaSquareMeters }) => (
+              <th scope="col">{name}<span class="tariff-area">{areaSquareMeters}&nbsp;м²</span></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rentalTariffPeriods.map((key) => {
+            const { days, from, to, largeHall, smallHall } = tariffs[key];
+            return (
+              <tr class:list={{ 'tariff-row-morning': key === 'morning' }}>
+                <th scope="row">
+                  <span><Fragment set:html={tariffText(`${key}_days`, days)} /></span>
+                  <span class="tariff-time"><time><Fragment set:html={tariffText(`${key}_from`, from)} /></time>–<time><Fragment set:html={tariffText(`${key}_to`, to)} /></time></span>
+                </th>
+                <td><span class="tariff-amount"><Fragment set:html={tariffText(`${key}_large`, price.format(largeHall))} />/ч</span></td>
+                <td><span class="tariff-amount"><Fragment set:html={tariffText(`${key}_small`, price.format(smallHall))} />/ч</span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <dialog id="tariffs-dialog" class="tariffs-dialog" aria-labelledby="tariffs-title">
+    <form method="dialog">
+      <button type="submit" class="tariffs-close" aria-label="Закрыть тарифы" autofocus>×</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.tariffs-trigger');
+  const disclosure = document.querySelector<HTMLDetailsElement>('.tariffs-disclosure');
+  const list = disclosure?.querySelector('.tariffs-list');
+  const dialog = document.querySelector<HTMLDialogElement>('#tariffs-dialog');
+
+  if (button && disclosure && list && dialog && typeof dialog.showModal === 'function') {
+    dialog.append(list);
+    disclosure.remove();
+    button.addEventListener('click', () => dialog.showModal());
+    button.hidden = false;
+  }
+</script>
+
+<style>
+  .tariffs-trigger,
+  .tariffs-disclosure {
+    margin-block-start: 0.875rem;
+  }
+
+  .tariffs-trigger,
+  .tariffs-disclosure summary {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .tariffs-trigger[hidden] {
+    display: none;
+  }
+
+  .tariffs-trigger,
+  .tariffs-disclosure summary,
+  .tariffs-close {
+    cursor: pointer;
+  }
+
+  .tariffs-trigger:focus-visible,
+  .tariffs-close:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  .tariffs-disclosure summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tariffs-disclosure .tariffs-list,
+  .tariffs-dialog {
+    border: 1px solid var(--color-border);
+    border-radius: var(--panel-radius);
+    background: linear-gradient(135deg, var(--color-surface), var(--color-bg) 80%);
+    color: var(--color-text);
+  }
+
+  .tariffs-disclosure .tariffs-list {
+    margin-block-start: 0.75rem;
+  }
+
+  .tariffs-dialog {
+    --dialog-padding: clamp(0.75rem, 3vw, 2rem);
+    inline-size: min(52rem, 100% - 1.5rem);
+    max-block-size: calc(100% - 2rem);
+    padding: 0;
+  }
+
+  .tariffs-dialog::backdrop {
+    background: rgb(25 0 3 / 75%);
+  }
+
+  .tariffs-close {
+    position: absolute;
+    inset-block-start: var(--dialog-padding);
+    inset-inline-end: var(--dialog-padding);
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-gold);
+    font: 1.5rem/1 var(--font-body);
+  }
+
+  .tariffs-list {
+    padding: clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .tariffs-list h2 {
+    color: var(--color-gold);
+    font-size: clamp(1.625rem, 5vw, var(--font-size-section));
+  }
+
+  .tariffs-dialog h2 {
+    padding-inline-end: 3.5rem;
+  }
+
+  .tariffs-table {
+    inline-size: 100%;
+    margin-block-start: 1.125rem;
+    overflow: hidden;
+    border: 1px solid var(--color-gold);
+    border-radius: var(--panel-radius);
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: clamp(0.75rem, 2.45vw, 1.0625rem);
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .tariffs-table thead {
+    background: linear-gradient(145deg, #8e0b24, var(--color-surface));
+    color: var(--color-gold);
+  }
+
+  .tariffs-table thead th:first-child {
+    inline-size: 38%;
+  }
+
+  .tariffs-table :is(th, td) {
+    padding: clamp(0.375rem, 2vw, 1rem);
+    border-block-end: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+  }
+
+  .tariffs-table tr > * + * {
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .tariffs-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .tariffs-table thead th {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 3.1vw, 1.75rem);
+    font-weight: var(--weight-semibold);
+  }
+
+  .tariff-area {
+    display: block;
+    font-size: 0.82em;
+    font-style: italic;
+  }
+
+  .tariff-time {
+    display: block;
+    margin-block-start: 0.2em;
+  }
+
+  .tariffs-table tbody th {
+    font-weight: var(--weight-medium);
+  }
+
+  .tariff-amount {
+    color: var(--color-gold);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-semibold);
+  }
+
+  .tariff-row-morning {
+    background: color-mix(in srgb, var(--color-surface) 56%, transparent);
+  }
+</style>
