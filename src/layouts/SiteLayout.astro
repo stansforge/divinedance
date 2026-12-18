@@ -4,17 +4,18 @@ import hallImage from '../assets/hall-large-equipment.webp';
 import schoolImage from '../assets/home-school.webp';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { siteName, sitePages, siteUrl, type SitePage } from '../config/site';
+import { schoolProgramMetadata, siteName, sitePages, siteUrl, type SitePage } from '../config/site';
+import type { SchoolProgram } from '../data/school';
 import { structuredData } from '../data/structured-data';
 import '../styles/global.css';
 
 interface Props {
-  page: SitePage;
+  page: SitePage | SchoolProgram;
   interior?: boolean;
 }
 
 const { page, interior = false } = Astro.props;
-const { path, title, description } = sitePages[page];
+const { path, title, description } = typeof page === 'string' ? sitePages[page] : schoolProgramMetadata(page);
 const canonical = new URL(path, Astro.site ?? siteUrl).href;
 const imageAlt = page === 'rent' ? 'Большой зал Divine Dance' : 'Обложка школы танцев Divine Dance';
 const socialImage = await getImage({

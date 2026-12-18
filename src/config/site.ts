@@ -1,3 +1,4 @@
+import { schoolProgramPath, type SchoolProgram } from '../data/school';
 import { studioContact } from './studio';
 
 export const siteUrl = 'https://divinedance.ru';
@@ -8,12 +9,12 @@ export const sitePages = {
     path: '/',
     label: 'Главная',
     title: 'Divine Dance by Kristina — школа танцев и аренда залов в СПб',
-    description: 'Женская школа танцев и почасовая аренда залов в Санкт-Петербурге рядом с метро «Садовая». Групповые и индивидуальные занятия, два зала для репетиций и мероприятий.',
+    description: 'Школа танцев и почасовая аренда залов в Санкт-Петербурге рядом с метро «Садовая». Групповые и индивидуальные занятия, два зала для репетиций и мероприятий.',
   },
   school: {
     path: '/school/',
     label: 'Школа танцев',
-    title: 'Женская школа танцев в СПб — Divine Dance by Kristina',
+    title: 'Школа танцев в СПб — Divine Dance by Kristina',
     description: 'Бачата Lady Style, Zumba, растяжка и индивидуальные занятия рядом с метро «Садовая» в Санкт-Петербурге. Преподаватели, абонементы и запись.',
   },
   rent: {
@@ -31,3 +32,12 @@ export const sitePages = {
 } as const;
 
 export type SitePage = keyof typeof sitePages;
+
+export function schoolProgramMetadata(program: SchoolProgram) {
+  return {
+    path: schoolProgramPath(program.id),
+    label: program.name,
+    title: program.name + ' в Санкт-Петербурге — ' + siteName,
+    description: program.description + ' Танцевальное движение Divine Dance у метро «Садовая».',
+  };
+}

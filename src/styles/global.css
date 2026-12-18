@@ -273,7 +273,7 @@ body {
   white-space: nowrap;
 }
 
-.header-nav a[aria-current='page'],
+.header-nav a[aria-current],
 .header-nav a:hover {
   border-color: var(--color-gold);
   color: var(--color-text);

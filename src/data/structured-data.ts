@@ -1,6 +1,6 @@
-import { siteName, sitePages, siteUrl, type SitePage } from '../config/site';
+import { schoolProgramMetadata, siteName, sitePages, siteUrl, type SitePage } from '../config/site';
 import { studioContact } from '../config/studio';
-import { schoolPrograms } from './school';
+import { schoolProgramPath, schoolPrograms, type SchoolProgram } from './school';
 
 const businessId = `${siteUrl}/#studio`;
 const business = {
@@ -20,10 +20,10 @@ const business = {
   },
 };
 
-function service(name: string, description: string, url: string) {
+function service(name: string, description: string, url: string, id = url) {
   return {
     '@type': 'Service',
-    '@id': url,
+    '@id': id,
     name,
     description,
     url,
@@ -32,8 +32,9 @@ function service(name: string, description: string, url: string) {
   };
 }
 
-export function structuredData(page: SitePage, image: string) {
-  const { path, label, title, description } = sitePages[page];
+export function structuredData(page: SitePage | SchoolProgram, image: string) {
+  const program = typeof page === 'string' ? undefined : page;
+  const { path, label, title, description } = typeof page === 'string' ? sitePages[page] : schoolProgramMetadata(page);
   const url = `${siteUrl}${path}`;
   const graph: object[] = [
     page === 'home' ? { ...business, image } : business,
@@ -64,15 +65,19 @@ export function structuredData(page: SitePage, image: string) {
       '@id': `${url}#breadcrumbs`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: sitePages.home.label, item: `${siteUrl}/` },
-        { '@type': 'ListItem', position: 2, name: label, item: url },
+        ...(program ? [{ '@type': 'ListItem', position: 2, name: sitePages.school.label, item: siteUrl + sitePages.school.path }] : []),
+        { '@type': 'ListItem', position: program ? 3 : 2, name: label, item: url },
       ],
     });
   }
 
   if (page === 'school') {
-    graph.push(...schoolPrograms.map(({ id, name, description }) =>
-      service(name, description, `${url}#${id}`)));
+    for (const direction of schoolPrograms) {
+      const directionUrl = siteUrl + schoolProgramPath(direction.id);
+      graph.push(service(direction.name, direction.description, directionUrl, directionUrl + '#service'));
+    }
   }
+  if (program) graph.push(service(program.name, program.description, url, url + '#service'));
   if (page === 'rent') {
     graph.push(service('Почасовая аренда залов', description, `${url}#rental-halls`));
   }

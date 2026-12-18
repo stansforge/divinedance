@@ -1,108 +1,69 @@
 ---
-import { Image } from 'astro:assets';
-import directorPortrait from '../../assets/teacher-batenkova-borke.webp';
-import choreographerPortrait from '../../assets/teacher-krivtsova.webp';
-import PhotoViewer from '../../components/PhotoViewer.astro';
+import SchoolTeacher from '../../components/SchoolTeacher.astro';
 import { schoolBookingUrl } from '../../config/appevent';
-import { schoolPrograms, schoolTeachers } from '../../data/school';
-import { listSchoolPricePhotos, schoolPriceAlt } from '../../data/school-prices';
+import { listSchoolArtwork, schoolArtworkName } from '../../data/school-artwork';
+import { schoolProgramPath, schoolPrograms } from '../../data/school';
+import { readSchoolProgramDetails } from '../../data/school-program-details';
+import { readSchoolTeachers } from '../../data/school-teachers';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/interior.css';
+import '../../styles/school.css';
 
-const pricePhotos = await listSchoolPricePhotos();
-
-const portraits = {
-  'batenkova-borke': directorPortrait,
-  krivtsova: choreographerPortrait,
-};
+const [artwork, teachers, details] = await Promise.all([
+  listSchoolArtwork(), readSchoolTeachers(), readSchoolProgramDetails(),
+]);
 ---
 
 <SiteLayout page="school" interior>
   <div class="container school-page">
     <header class="school-intro">
-      <p class="hero-location">Санкт-Петербург</p>
-      <h1>Женская школа танцев</h1>
-      <p>Групповые и индивидуальные занятия в центре Санкт-Петербурга, рядом с метро «Садовая».</p>
-      <a class="action-button" href={schoolBookingUrl} data-metrika-goal="class_booking_click">Расписание и запись в AppEvent <span aria-hidden="true">↗</span></a>
+      <p class="school-eyebrow">Танцевальное движение Divine Dance</p>
+      <h1>Школа танцев</h1>
+      <p>Развиваем женские и парные направления. Проводим групповые и индивидуальные занятия у метро «Садовая».</p>
     </header>
 
-    <section class="school-section school-prices" aria-label="Абонементы">
-      {pricePhotos.map((name) => {
-        const src = `/school-prices/${encodeURIComponent(name)}`;
+    <ul class="school-directions" aria-label="Направления">
+      {schoolPrograms.map((program) => {
+        const thumbnail = schoolArtworkName(program.id, 'thumb');
         return (
-          <a href={src}>
-            <img {src} alt={schoolPriceAlt(name)} loading="lazy" decoding="async" />
-          </a>
+          <li id={program.id}>
+            <a class="school-direction" href={schoolProgramPath(program.id)} aria-labelledby={program.id + '-title'}>
+              {artwork.includes(thumbnail) && (
+                <img
+                  class="school-portrait"
+                  src={'/school-covers/' + thumbnail}
+                  alt=""
+                  width="480"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <div class="school-direction-copy">
+                <h2 id={program.id + '-title'}>{program.name}</h2>
+                <p>{program.description}</p>
+                <p class="school-direction-schedule">Расписание · {details[program.id]?.schedule?.trim() || 'На уточнении'}</p>
+                <span class="school-direction-more" aria-hidden="true">Подробнее <span>→</span></span>
+              </div>
+            </a>
+          </li>
         );
       })}
-      <Fragment set:html={'<!--# include virtual="/_school-prices-gallery.html" -->'} />
-    </section>
+    </ul>
 
-    <PhotoViewer id="school-price-viewer" label="Просмотр абонемента" />
+    {teachers.length > 0 && (
+      <section class="school-section" aria-labelledby="school-teachers-title">
+        <h2 id="school-teachers-title">Преподаватели</h2>
+        <div class="school-teachers">
+          {teachers.map((teacher) => <SchoolTeacher {teacher} />)}
+        </div>
+      </section>
+    )}
 
-    <section class="school-section" aria-labelledby="school-programs-title">
-      <h2 id="school-programs-title">Направления</h2>
-      <ul class="school-programs">
-        {schoolPrograms.map(({ id, name, description }) => (
-          <li id={id}>
-            <h3>{name}</h3>
-            <p>{description}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="school-section" aria-labelledby="school-teachers-title">
-      <h2 id="school-teachers-title">Преподаватели</h2>
-      <div class="school-teachers">
-        {schoolTeachers.map(({ id, name, role }) => (
-          <section class="school-teacher" aria-labelledby={`teacher-${id}`}>
-            <Image src={portraits[id]} alt={`На фото ${name}`} widths={[144, 240, 400]} sizes="(min-width: 46rem) 160px, 28vw" format="webp" />
-            <div>
-              <h3 id={`teacher-${id}`}>{name}</h3>
-              <p>{role}</p>
-            </div>
-          </section>
-        ))}
-      </div>
-    </section>
+    <div class="school-booking">
+      <a class="action-button" href={schoolBookingUrl} data-metrika-goal="class_booking_click">
+        Расписание и запись в AppEvent <span aria-hidden="true">↗</span>
+      </a>
+    </div>
   </div>
 </SiteLayout>
-
-<script>
-  const gallery = document.querySelector('.school-prices');
-  const viewer = document.querySelector<HTMLDialogElement>('#school-price-viewer');
-  const stage = viewer?.querySelector('.photo-viewer-stage');
-
-  if (gallery && viewer && typeof viewer.showModal === 'function' && stage) {
-    let activeLink: HTMLAnchorElement | null = null;
-
-    gallery.addEventListener('click', (event) => {
-      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0
-        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (!(event.target instanceof Element)) return;
-
-      const link = event.target.closest<HTMLAnchorElement>('a');
-      const thumbnail = link?.querySelector('img');
-      if (!link || !thumbnail) return;
-
-      const photo = new Image();
-      photo.src = link.href;
-      photo.alt = thumbnail.alt;
-      stage.replaceChildren(photo);
-      viewer.showModal();
-      activeLink = link;
-      event.preventDefault();
-    });
-
-    stage.addEventListener('click', (event) => {
-      if (event.target === stage) viewer.close();
-    });
-
-    viewer.addEventListener('close', () => {
-      stage.replaceChildren();
-      activeLink?.focus({ preventScroll: true });
-      activeLink = null;
-    });
-  }
-</script>

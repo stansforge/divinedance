@@ -1,9 +1,17 @@
 import type { Plugin } from 'vite';
 import { servePhotoFile } from '../data/photo-files';
+import { listSchoolArtwork, schoolArtworkDirectory } from '../data/school-artwork';
 import { listRoomPhotos } from '../data/room-photos';
 import { listSchoolPricePhotos, schoolPricesDirectory } from '../data/school-prices';
 
 async function findPhoto(url: string) {
+  const artwork = /^\/school-covers\/([a-z0-9-]+\.webp)$/.exec(url);
+  if (artwork) {
+    const name = artwork[1];
+    if ((await listSchoolArtwork()).includes(name)) return { directory: schoolArtworkDirectory, name };
+    return;
+  }
+
   const schoolPhoto = /^\/school-prices\/([^/]+)$/.exec(url);
   if (schoolPhoto) {
     let name: string;
@@ -34,7 +42,7 @@ export const localMedia: Plugin = {
   configureServer(server) {
     server.middlewares.use(async (request, response, next) => {
       const url = request.url?.split('?', 1)[0] ?? '';
-      if ((!url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/'))
+      if ((!url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/'))
         || (request.method !== 'GET' && request.method !== 'HEAD')) {
         return next();
       }

@@ -9,6 +9,7 @@ const navigation: { label: string; href?: string }[] = [
   { label: 'Контакты', href: '/contacts/' },
 ];
 const currentPath = Astro.url.pathname;
+const isSchoolDirection = currentPath.startsWith('/school/') && currentPath !== '/school/';
 ---
 
 <header class="site-header">
@@ -33,7 +34,7 @@ const currentPath = Astro.url.pathname;
           {navigation.map(({ label, href }) => (
             <li>
               {href
-                ? <a {href} aria-current={currentPath === href ? 'page' : undefined}>{label}</a>
+                ? <a {href} aria-current={currentPath === href ? 'page' : href === '/school/' && isSchoolDirection ? 'location' : undefined}>{label}</a>
                 : <span role="link" aria-disabled="true">{label}</span>}
             </li>
           ))}

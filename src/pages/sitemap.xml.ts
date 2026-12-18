@@ -1,7 +1,12 @@
 import { sitePages, siteUrl } from '../config/site';
+import { schoolProgramPath, schoolPrograms } from '../data/school';
 
 export function GET() {
-  const entries = Object.values(sitePages).map(({ path }) => `  <url><loc>${siteUrl}${path}</loc></url>`);
+  const paths = [
+    ...Object.values(sitePages).map(({ path }) => path),
+    ...schoolPrograms.map(({ id }) => schoolProgramPath(id)),
+  ];
+  const entries = paths.map((path) => `  <url><loc>${siteUrl}${path}</loc></url>`);
 
   return new Response([
     '<?xml version="1.0" encoding="UTF-8"?>',
