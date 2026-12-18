@@ -76,13 +76,18 @@
   font-size: clamp(1.625rem, 3vw, 2.375rem);
 }
 
+.school-direction-copy p,
+.school-teacher p {
+  font-size: 0.875rem;
+}
+
 .school-direction-copy p {
   margin: 0.35rem 0 0;
   color: var(--color-muted);
 }
 
 .school-direction-copy .school-direction-schedule {
-  font-size: var(--font-size-nav);
+  font-size: 0.75rem;
 }
 
 .school-direction-more {
