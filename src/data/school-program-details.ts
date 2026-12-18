@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 interface SchoolProgramDetails {
   schedule?: string;
+  durationMinutes?: number;
   prices?: string[];
   teacherIds?: string[];
 }
@@ -16,6 +17,8 @@ function isTextList(value: unknown): value is string[] {
 function isProgramDetails(value: unknown): value is SchoolProgramDetails {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     && (!('schedule' in value) || typeof value.schedule === 'string')
+    && (!('durationMinutes' in value) || (typeof value.durationMinutes === 'number'
+      && Number.isSafeInteger(value.durationMinutes) && value.durationMinutes > 0))
     && (!('prices' in value) || isTextList(value.prices))
     && (!('teacherIds' in value) || isTextList(value.teacherIds));
 }

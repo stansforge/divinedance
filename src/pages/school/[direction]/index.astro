@@ -27,6 +27,10 @@ const programDetails = details[program.id];
 const teacherIds = programDetails?.teacherIds ?? program.teacherIds ?? [];
 const programTeachers = teachers.filter(({ id }) => teacherIds.includes(id));
 const schedule = programDetails?.schedule?.trim() || 'На уточнении';
+const durationMinutes = programDetails?.durationMinutes ?? 60;
+const durationLabel = new Intl.NumberFormat('ru-RU', {
+  style: 'unit', unit: 'minute', unitDisplay: 'long',
+}).format(durationMinutes);
 const prices = programDetails?.prices ?? [];
 const cover = schoolArtworkName(program.id, 'cover');
 const hasCover = artwork.includes(cover);
@@ -34,7 +38,7 @@ const hasCover = artwork.includes(cover);
 
 <SiteLayout page={program} interior>
   <div class="container program-page">
-    <a class="program-back" href="/school/"><span aria-hidden="true">←</span> Школа танцев</a>
+    <a class="program-back" href="/school/"><span aria-hidden="true">←</span> Назад</a>
 
     <article class:list={['program-layout', { 'program-layout-with-cover': hasCover }]} aria-labelledby="program-title">
       {hasCover && (
@@ -44,7 +48,7 @@ const hasCover = artwork.includes(cover);
             src={'/school-covers/' + cover}
             alt={program.photoAlt}
             width="960"
-            height="1200"
+            height="1440"
             fetchpriority="high"
             decoding="async"
           />
@@ -70,6 +74,7 @@ const hasCover = artwork.includes(cover);
         <section class="program-schedule" aria-labelledby="program-schedule-title">
           <h2 id="program-schedule-title">Расписание</h2>
           <p>{schedule}</p>
+          <p>Продолжительность — <time datetime={'PT' + durationMinutes + 'M'}>{durationLabel}</time></p>
         </section>
 
         <details class="program-prices">

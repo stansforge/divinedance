@@ -34,7 +34,7 @@ const [artwork, teachers, details] = await Promise.all([
                   src={'/school-covers/' + thumbnail}
                   alt=""
                   width="480"
-                  height="600"
+                  height="720"
                   loading="lazy"
                   decoding="async"
                 />
@@ -42,7 +42,7 @@ const [artwork, teachers, details] = await Promise.all([
               <div class="school-direction-copy">
                 <h2 id={program.id + '-title'}>{program.name}</h2>
                 <p>{program.description}</p>
-                <p class="school-direction-schedule">Расписание · {details[program.id]?.schedule?.trim() || 'На уточнении'}</p>
+                <p class="school-direction-schedule">Расписание:<br />{details[program.id]?.schedule?.trim() || 'На уточнении'}</p>
                 <span class="school-direction-more" aria-hidden="true">Подробнее <span>→</span></span>
               </div>
             </a>
