@@ -12,6 +12,20 @@
 
 [Локальный Compose](../compose.yaml) собирает образ из исходников через `build: .`. Проверки выполняются командами `npm ci`, `npm run check`, `npm run build` и `docker compose config`. Для обычной разработки используется `npm run dev`. Новые URL направлений проверяйте в Nginx через `docker compose up -d --build`. `astro dev` читает актуальные данные, но сохраняет список динамических маршрутов в кэше. Для изолированного предпросмотра в Windows задайте `$env:WEB_PORT = '4326'` и запустите `docker compose -p divinedance-school-stage4 up -d --build --wait`. После первого запуска изменения файлов в `media/` видны при обновлении страницы в течение нескольких секунд.
 
+## Отдельный стенд dev.divinedance.ru
+
+[Dev Compose](../compose.dev.yaml) запускает проект `divinedance-dev` на `127.0.0.1:8083`. Укажите `DIVINEDANCE_DEV_IMAGE` с готовым образом редизайна. На сервере используйте его digest. Для локальной проверки можно указать имя собранного локального образа.
+
+[Публикация dev-образа](../.github/workflows/publish-dev-image.yml) запускается при push тега `dev-<полный SHA коммита>`. Workflow проверяет Astro, публикует образ с этим тегом в GHCR и указывает проверенный digest в отчёте. Запуск на VPS проводится отдельно. Боевой workflow по push в `main` обслуживает production.
+
+По умолчанию контейнер читает только `/opt/divinedance/media/dev/`. Перед запуском должны существовать сам каталог и подпапки `school_prices/`, `rooms_photo/large/` и `rooms_photo/small/`. JSON школы, галереи и тарифов кладите в корень `media/dev/`, фотографии — в соответствующие подпапки. Для Windows передайте полный путь через `DIVINEDANCE_DEV_MEDIA_DIR`. В локальной основной копии подготовленные файлы находятся в `E:\Documents\PythonProjects\DivineDance\media\dev`.
+
+[Конфиг хостового Nginx](../deploy/nginx/dev.divinedance.ru.conf) перенаправляет HTTP на HTTPS, а HTTPS защищает Basic Auth. Для выпуска сертификата через HTTP-01 сначала подключите только блок HTTP и настройте DNS. После появления файлов сертификата и ключа в `/etc/letsencrypt/live/dev.divinedance.ru/` установите полный конфиг. Проверяйте синтаксис через `nginx -t` перед каждой перезагрузкой конфигурации.
+
+Пользователь Basic Auth — `admin`. На сервере файл `/etc/nginx/auth/dev.divinedance.ru.htpasswd` можно создать командой `htpasswd -cB /etc/nginx/auth/dev.divinedance.ru.htpasswd admin`. Пароль вводится интерактивно. Для смены пароля существующего пользователя уберите `-c`, чтобы сохранить остальных пользователей. У рабочего процесса Nginx должен быть доступ на чтение. Файл доступа хранится отдельно от репозитория и `media/`.
+
+При проверке убедитесь, что HTTPS без пароля и с неверным паролем возвращает `401`, а с верным открываются `/school/`, `/gallery/`, `/rent/` и прямые ссылки на медиа. Основной сайт обслуживается своим проектом на `8082`.
+
 ## Публикация образа и автоматический деплой
 
 После push в `main` workflow [Publish Divine Dance image](../.github/workflows/publish-image.yml) проверяет Astro, собирает и публикует образ `ghcr.io/stansforge/divinedance:<SHA коммита>`. После успеха задача `deploy` получает digest от задачи `publish` и передаёт его серверу. Production Compose загружает образ по адресу `ghcr.io/stansforge/divinedance@sha256:…`. Digest также указан в отчёте запуска для повторной выкладки и отката.

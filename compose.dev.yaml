@@ -1,0 +1,36 @@
+name: divinedance-dev
+
+x-dev-media: &dev-media
+  type: bind
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  web:
+    image: "${DIVINEDANCE_DEV_IMAGE:?Set DIVINEDANCE_DEV_IMAGE to the dev release image}"
+    ports:
+      - "127.0.0.1:8083:80"
+    volumes:
+      - <<: *dev-media
+        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}"
+        target: /var/www-school
+      - <<: *dev-media
+        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}"
+        target: /var/www-tariffs
+      - <<: *dev-media
+        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}/school_prices"
+        target: /var/www-media/school-prices
+      - <<: *dev-media
+        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}/rooms_photo/large"
+        target: /var/www-media/rooms-photo/large
+      - <<: *dev-media
+        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}/rooms_photo/small"
+        target: /var/www-media/rooms-photo/small
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
