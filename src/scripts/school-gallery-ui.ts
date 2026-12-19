@@ -80,11 +80,16 @@ export function initSchoolGallery(gallery: HTMLElement) {
       const video = document.createElement('video');
       video.controls = true;
       video.playsInline = true;
+      video.defaultMuted = true;
+      video.muted = true;
       video.preload = 'metadata';
       if (link.dataset.poster) video.poster = link.dataset.poster;
       video.src = link.href;
       video.setAttribute('aria-label', link.dataset.alt || link.dataset.title || 'Видео');
       stage.append(video);
+      void video.play().catch(() => {
+        // If playback cannot start, the native controls still offer Play.
+      });
     } else {
       const image = new Image();
       image.alt = link.dataset.alt ?? '';
@@ -108,8 +113,8 @@ export function initSchoolGallery(gallery: HTMLElement) {
     const nextIndex = link ? visibleLinks.indexOf(link) : -1;
     if (!link || nextIndex === -1) return;
     opener = link;
-    show(nextIndex);
     viewer.showModal();
+    show(nextIndex);
     event.preventDefault();
   });
 
