@@ -4,19 +4,19 @@ import hallImage from '../assets/hall-large-equipment.webp';
 import schoolImage from '../assets/home-school.webp';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { schoolProgramMetadata, siteName, sitePages, siteUrl, type SitePage } from '../config/site';
+import { siteName, siteUrl, type SitePage } from '../config/site';
 import type { SchoolProgram } from '../data/school';
-import { structuredData } from '../data/structured-data';
+import { sectionMarker } from '../rendering/html';
+import { renderPageMetadata } from '../rendering/site-metadata';
 import '../styles/global.css';
 
 interface Props {
   page: SitePage | SchoolProgram;
   interior?: boolean;
+  programs?: readonly SchoolProgram[];
 }
 
-const { page, interior = false } = Astro.props;
-const { path, title, description } = typeof page === 'string' ? sitePages[page] : schoolProgramMetadata(page);
-const canonical = new URL(path, Astro.site ?? siteUrl).href;
+const { page, interior = false, programs } = Astro.props;
 const imageAlt = page === 'rent' ? 'Большой зал Divine Dance' : 'Обложка школы танцев Divine Dance';
 const socialImage = await getImage({
   src: page === 'rent' ? hallImage : schoolImage,
@@ -25,8 +25,8 @@ const socialImage = await getImage({
   fit: 'cover',
   format: 'jpeg',
 });
-const imageUrl = new URL(socialImage.src, canonical).href;
-const schema = JSON.stringify(structuredData(page, imageUrl)).replaceAll('<', '\\u003c');
+const imageUrl = new URL(socialImage.src, Astro.site ?? siteUrl).href;
+const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, programs));
 ---
 
 <!doctype html>
@@ -35,22 +35,16 @@ const schema = JSON.stringify(structuredData(page, imageUrl)).replaceAll('<', '\
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#190003" />
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <Fragment set:html={metadata} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
-    <title>{title}</title>
-    <script type="application/ld+json" set:html={schema}></script>
   </head>
   <body class:list={{ interior }}>
     <SiteHeader />

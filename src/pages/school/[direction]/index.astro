@@ -1,104 +1,21 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import SchoolTeacher from '../../../components/SchoolTeacher.astro';
-import { schoolBookingUrl } from '../../../config/appevent';
-import { sitePages } from '../../../config/site';
-import { listSchoolArtwork, schoolArtworkName } from '../../../data/school-artwork';
-import { readSchoolProgramDetails } from '../../../data/school-program-details';
-import { schoolPrograms, type SchoolProgram } from '../../../data/school';
-import { readSchoolTeachers } from '../../../data/school-teachers';
+import { activeSchoolPrograms, readSchoolContent } from '../../../data/school-content';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { sectionMarker } from '../../../rendering/html';
+import { renderSchoolProgram } from '../../../rendering/school';
 import '../../../styles/interior.css';
 import '../../../styles/school.css';
 
-export const getStaticPaths: GetStaticPaths = () => schoolPrograms.map((program) => ({
-  params: { direction: program.id },
-  props: { program },
-}));
+export const getStaticPaths: GetStaticPaths = async () =>
+  (await activeSchoolPrograms()).map(({ id }) => ({ params: { direction: id } }));
 
-interface Props {
-  program: SchoolProgram;
-}
-
-const { program } = Astro.props;
-const [artwork, teachers, details] = await Promise.all([
-  listSchoolArtwork(), readSchoolTeachers(), readSchoolProgramDetails(),
-]);
-const programDetails = details[program.id];
-const teacherIds = programDetails?.teacherIds ?? program.teacherIds ?? [];
-const programTeachers = teachers.filter(({ id }) => teacherIds.includes(id));
-const schedule = programDetails?.schedule?.trim() || 'На уточнении';
-const durationMinutes = programDetails?.durationMinutes ?? 60;
-const durationLabel = new Intl.NumberFormat('ru-RU', {
-  style: 'unit', unit: 'minute', unitDisplay: 'long',
-}).format(durationMinutes);
-const prices = programDetails?.prices ?? [];
-const cover = schoolArtworkName(program.id, 'cover');
-const hasCover = artwork.includes(cover);
+const school = await readSchoolContent();
+const program = school.programs.find(({ id }) => id === Astro.params.direction);
+if (!program) return new Response('Страница не найдена', { status: 404 });
+const markup = sectionMarker('school-body', renderSchoolProgram(program, school));
 ---
 
 <SiteLayout page={program} interior>
-  <div class="container program-page">
-    <a class="program-back" href="/school/"><span aria-hidden="true">←</span> Назад</a>
-
-    <article class:list={['program-layout', { 'program-layout-with-cover': hasCover }]} aria-labelledby="program-title">
-      {hasCover && (
-        <figure class="program-cover">
-          <img
-            class="school-portrait"
-            src={'/school-covers/' + cover}
-            alt={program.photoAlt}
-            width="960"
-            height="1440"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </figure>
-      )}
-
-      <div class="program-copy">
-        <header class="program-intro">
-          <h1 id="program-title">{program.name}</h1>
-          <p class="program-lead">{program.description}</p>
-          <p>{program.details}</p>
-        </header>
-
-        <section class="program-staff" aria-labelledby="program-teachers-title">
-          <h2 id="program-teachers-title">{programTeachers.length > 1 ? 'Преподаватели' : 'Преподаватель'}</h2>
-          {programTeachers.length > 0 ? (
-            <div class="program-teachers">
-              {programTeachers.map((teacher) => <SchoolTeacher {teacher} />)}
-            </div>
-          ) : <p>На уточнении</p>}
-        </section>
-
-        <section class="program-schedule" aria-labelledby="program-schedule-title">
-          <h2 id="program-schedule-title">Расписание</h2>
-          <p>{schedule}</p>
-          <p>Продолжительность — <time datetime={'PT' + durationMinutes + 'M'}>{durationLabel}</time></p>
-        </section>
-
-        <details class="program-prices">
-          <summary>
-            Стоимость и абонементы
-            {prices.length === 0 && <span class="program-price-note">На уточнении</span>}
-          </summary>
-          {prices.length > 0 ? (
-            <ul class="program-price-list">
-              {prices.map((price) => <li>{price}</li>)}
-            </ul>
-          ) : <p>Стоимость и варианты абонементов можно уточнить у студии.</p>}
-        </details>
-
-        <div class="program-actions">
-          <a class="action-button program-gallery-link" href={sitePages.gallery.path + '?direction=' + encodeURIComponent(program.id)}>
-            Фото и видео <span aria-hidden="true">→</span>
-          </a>
-          <a class="action-button program-cta" href={schoolBookingUrl} data-metrika-goal="class_booking_click">
-            Записаться в AppEvent <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-    </article>
-  </div>
+  <Fragment set:html={markup} />
 </SiteLayout>

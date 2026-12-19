@@ -6,11 +6,11 @@
 
 Хостовый Nginx проксирует `divinedance.ru` на `127.0.0.1:8082`. В [production Compose](../compose.production.yaml) сохранены порт, политика `unless-stopped` и проверка готовности. Проект `tinaborke.ru` обслуживается отдельно.
 
-В production подключаются существующие каталоги `/opt/divinedance/media/school_prices`, `/opt/divinedance/media/rooms_photo/large` и `/opt/divinedance/media/rooms_photo/small` в режиме только для чтения. Они уже находятся на своих местах. Поставка тарифов через `media/tariffs.json` проводится отдельно. Текущий переход возможен при отсутствии этого файла.
+В production подключаются существующие каталоги `/opt/divinedance/media/school_prices`, `/opt/divinedance/media/rooms_photo/large` и `/opt/divinedance/media/rooms_photo/small` в режиме только для чтения. Они уже находятся на своих местах. Для школьного контента Compose монтирует родительский `/opt/divinedance/media/` в `/var/www-school` в режиме только для чтения. Три существующих монтирования сохраняются. Монтирование для школы не включает загрузку тарифов через production Compose. Новая версия Compose должна быть применена при согласованном релизе. После этого Гермес редактирует файлы внутри `media/`, а Nginx подхватывает новые страницы без пересборки или перезапуска. При переносе рабочего каталога сохраняйте актуальные данные сервера, перед подменой JSON сделайте копии.
 
 ## Локальная разработка
 
-[Локальный Compose](../compose.yaml) собирает образ из исходников через `build: .`. Проверки выполняются командами `npm ci`, `npm run check`, `npm run build` и `docker compose config`. Для запуска используются `npm run dev` или `docker compose up -d --build`.
+[Локальный Compose](../compose.yaml) собирает образ из исходников через `build: .`. Проверки выполняются командами `npm ci`, `npm run check`, `npm run build` и `docker compose config`. Для обычной разработки используется `npm run dev`. Новые URL направлений проверяйте в Nginx через `docker compose up -d --build`. `astro dev` читает актуальные данные, но сохраняет список динамических маршрутов в кэше. Для изолированного предпросмотра в Windows задайте `$env:WEB_PORT = '4326'` и запустите `docker compose -p divinedance-school-stage4 up -d --build --wait`. После первого запуска изменения файлов в `media/` видны при обновлении страницы в течение нескольких секунд.
 
 ## Публикация образа и автоматический деплой
 

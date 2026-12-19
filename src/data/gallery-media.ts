@@ -2,9 +2,10 @@ import { createReadStream } from 'node:fs';
 import { lstat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { Readable } from 'node:stream';
+import { schoolMediaDirectory } from './school-media';
 
 export const galleryMediaPath = '/school-gallery-media/';
-const galleryDirectory = resolve('media', 'school_gallery');
+const galleryDirectory = resolve(schoolMediaDirectory, 'school_gallery');
 const mediaTypes = new Map([
   ['.avif', 'image/avif'],
   ['.jpeg', 'image/jpeg'],

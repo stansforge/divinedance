@@ -1,9 +1,9 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { serveGalleryMedia } from '../../data/gallery-media';
-import { listSchoolGallery } from '../../data/school-gallery';
+import { readGalleryContent } from '../../data/school-content';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const items = await listSchoolGallery();
+  const { items } = await readGalleryContent();
   const names = new Set(items.flatMap(({ src, thumbnail }) => thumbnail ? [src, thumbnail] : [src]));
   return [...names].map((name) => ({ params: { name } }));
 };

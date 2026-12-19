@@ -1,10 +1,23 @@
+import type { ImagePosition } from './school-media';
+import type { ProgramSection } from './school-program-details';
+
 export interface SchoolProgram {
   id: string;
   name: string;
   description: string;
   details: string;
   teacherIds?: readonly string[];
-  photoAlt: string;
+  photoAlt?: string;
+  schedule?: string;
+  durationMinutes?: number;
+  prices?: readonly string[];
+  bookingUrl?: string;
+  cover?: string | null;
+  thumbnail?: string | null;
+  coverPosition?: ImagePosition;
+  thumbnailPosition?: ImagePosition;
+  sections?: readonly ProgramSection[];
+  hidden?: boolean;
 }
 
 export const schoolPrograms: readonly SchoolProgram[] = [

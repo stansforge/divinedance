@@ -32,7 +32,7 @@ function service(name: string, description: string, url: string, id = url) {
   };
 }
 
-export function structuredData(page: SitePage | SchoolProgram, image: string) {
+export function structuredData(page: SitePage | SchoolProgram, image: string, programs = schoolPrograms) {
   const program = typeof page === 'string' ? undefined : page;
   const { path, label, title, description } = typeof page === 'string' ? sitePages[page] : schoolProgramMetadata(page);
   const url = `${siteUrl}${path}`;
@@ -72,7 +72,7 @@ export function structuredData(page: SitePage | SchoolProgram, image: string) {
   }
 
   if (page === 'school') {
-    for (const direction of schoolPrograms) {
+    for (const direction of programs) {
       const directionUrl = siteUrl + schoolProgramPath(direction.id);
       graph.push(service(direction.name, direction.description, directionUrl, directionUrl + '#service'));
     }

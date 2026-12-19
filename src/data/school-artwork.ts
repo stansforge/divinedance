@@ -1,13 +1,25 @@
 import { resolve } from 'node:path';
 import { listPhotoFiles } from './photo-files';
+import type { SchoolProgram } from './school';
+import { isSchoolImage, schoolMediaDirectory } from './school-media';
 
-export const schoolArtworkDirectory = resolve('media', 'school_covers');
+export const schoolArtworkDirectory = resolve(schoolMediaDirectory, 'school_covers');
+export const schoolPortraitDirectory = resolve(schoolMediaDirectory, 'school_teachers');
 
 export async function listSchoolArtwork() {
-  const files = await listPhotoFiles(schoolArtworkDirectory);
-  return files.filter((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:cover|thumb)\.webp$/.test(name));
+  return (await listPhotoFiles(schoolArtworkDirectory)).filter(isSchoolImage);
 }
 
-export function schoolArtworkName(id: string, variant: 'cover' | 'thumb') {
-  return id + '-' + variant + '.webp';
+export async function listSchoolPortraits() {
+  return (await listPhotoFiles(schoolPortraitDirectory)).filter(isSchoolImage);
+}
+
+export const defaultSchoolPortraits: Readonly<Record<string, string>> = {
+  'batenkova-borke': 'teacher-batenkova-borke.webp',
+  krivtsova: 'teacher-krivtsova.webp',
+};
+
+export function schoolArtworkName(program: SchoolProgram, variant: 'cover' | 'thumb') {
+  const override = variant === 'cover' ? program.cover : program.thumbnail;
+  return override === undefined ? program.id + '-' + variant + '.webp' : override;
 }

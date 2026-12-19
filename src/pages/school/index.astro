@@ -1,69 +1,15 @@
 ---
-import SchoolTeacher from '../../components/SchoolTeacher.astro';
-import { schoolBookingUrl } from '../../config/appevent';
-import { listSchoolArtwork, schoolArtworkName } from '../../data/school-artwork';
-import { schoolProgramPath, schoolPrograms } from '../../data/school';
-import { readSchoolProgramDetails } from '../../data/school-program-details';
-import { readSchoolTeachers } from '../../data/school-teachers';
+import { readSchoolContent } from '../../data/school-content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import { sectionMarker } from '../../rendering/html';
+import { renderSchoolOverview } from '../../rendering/school';
 import '../../styles/interior.css';
 import '../../styles/school.css';
 
-const [artwork, teachers, details] = await Promise.all([
-  listSchoolArtwork(), readSchoolTeachers(), readSchoolProgramDetails(),
-]);
+const school = await readSchoolContent();
+const markup = sectionMarker('school-body', renderSchoolOverview(school));
 ---
 
-<SiteLayout page="school" interior>
-  <div class="container school-page">
-    <header class="school-intro">
-      <p class="school-eyebrow">Танцевальное движение Divine Dance</p>
-      <h1>Школа танцев</h1>
-      <p>Развиваем женские и парные направления. Проводим групповые и индивидуальные занятия у метро «Садовая».</p>
-    </header>
-
-    <ul class="school-directions" aria-label="Направления">
-      {schoolPrograms.map((program) => {
-        const thumbnail = schoolArtworkName(program.id, 'thumb');
-        return (
-          <li id={program.id}>
-            <a class="school-direction" href={schoolProgramPath(program.id)} aria-labelledby={program.id + '-title'}>
-              {artwork.includes(thumbnail) && (
-                <img
-                  class="school-portrait"
-                  src={'/school-covers/' + thumbnail}
-                  alt=""
-                  width="480"
-                  height="720"
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <div class="school-direction-copy">
-                <h2 id={program.id + '-title'}>{program.name}</h2>
-                <p>{program.description}</p>
-                <p class="school-direction-schedule">Расписание:<br />{details[program.id]?.schedule?.trim() || 'На уточнении'}</p>
-                <span class="school-direction-more" aria-hidden="true">Подробнее <span>→</span></span>
-              </div>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-
-    {teachers.length > 0 && (
-      <section class="school-section" aria-labelledby="school-teachers-title">
-        <h2 id="school-teachers-title">Преподаватели</h2>
-        <div class="school-teachers">
-          {teachers.map((teacher) => <SchoolTeacher {teacher} />)}
-        </div>
-      </section>
-    )}
-
-    <div class="school-booking">
-      <a class="action-button" href={schoolBookingUrl} data-metrika-goal="class_booking_click">
-        Расписание и запись в AppEvent <span aria-hidden="true">↗</span>
-      </a>
-    </div>
-  </div>
+<SiteLayout page="school" interior programs={school.programs}>
+  <Fragment set:html={markup} />
 </SiteLayout>

@@ -1,32 +1,28 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import defaultTeachers from './school-teachers-default.json';
+import {
+  hasUniqueIds, isImagePosition, isRecord, isSchoolImage, isText, schoolJsonReader, schoolSlug, type ImagePosition,
+} from './school-media';
 
 export interface SchoolTeacher {
   id: string;
   name: string;
   role: string;
+  bio?: string;
+  portrait?: string | null;
+  portraitPosition?: ImagePosition;
+  photoAlt?: string;
+  hidden?: boolean;
 }
-
-let lastValidTeachers: SchoolTeacher[] = defaultTeachers;
 
 function isTeacher(value: unknown): value is SchoolTeacher {
-  return typeof value === 'object' && value !== null
-    && 'id' in value && typeof value.id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.id)
-    && 'name' in value && typeof value.name === 'string' && value.name.trim().length > 0
-    && 'role' in value && typeof value.role === 'string' && value.role.trim().length > 0;
+  return isRecord(value) && typeof value.id === 'string' && schoolSlug.test(value.id)
+    && isText(value.name) && isText(value.role)
+    && (value.bio === undefined || typeof value.bio === 'string')
+    && (value.portrait == null || isSchoolImage(value.portrait))
+    && (value.portraitPosition === undefined || isImagePosition(value.portraitPosition))
+    && (value.photoAlt === undefined || typeof value.photoAlt === 'string')
+    && (value.hidden === undefined || typeof value.hidden === 'boolean');
 }
 
-export async function readSchoolTeachers(): Promise<readonly SchoolTeacher[]> {
-  try {
-    const raw = await readFile(resolve('media', 'school-teachers.json'), 'utf8');
-    const teachers: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
-    if (Array.isArray(teachers) && teachers.every(isTeacher)
-      && new Set(teachers.map(({ id }) => id)).size === teachers.length) {
-      lastValidTeachers = teachers;
-    }
-  } catch {
-    // Serve the previous valid list if the local JSON is absent or being edited.
-  }
-  return lastValidTeachers;
-}
+export const readSchoolTeachers = schoolJsonReader<readonly SchoolTeacher[]>('school-teachers.json', defaultTeachers, (value) =>
+  Array.isArray(value) && value.every(isTeacher) && hasUniqueIds(value) ? value : undefined);
