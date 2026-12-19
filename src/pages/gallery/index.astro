@@ -1,0 +1,98 @@
+---
+import PhotoViewer from '../../components/PhotoViewer.astro';
+import { galleryMediaPath } from '../../data/gallery-media';
+import { schoolPrograms } from '../../data/school';
+import { listSchoolGallery } from '../../data/school-gallery';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/interior.css';
+import '../../styles/gallery.css';
+
+const items = await listSchoolGallery();
+const names = new Map(schoolPrograms.map(({ id, name }) => [id, name]));
+const directions = [{ id: '', name: 'Все направления' }, ...schoolPrograms];
+const types = [
+  { id: '', name: 'Все материалы' },
+  { id: 'photo', name: 'Фото' },
+  { id: 'video', name: 'Видео' },
+];
+---
+
+<SiteLayout page="gallery" interior>
+  <div class="container school-gallery">
+    <header class="gallery-heading">
+      <h1>Галерея школы</h1>
+    </header>
+
+    <form class="gallery-filters" aria-label="Фильтры галереи" hidden>
+      <fieldset>
+        <legend class="gallery-sr-only">Направление</legend>
+        {directions.map(({ id, name }) => (
+          <label>
+            <input type="radio" name="direction" value={id} checked={id === ''} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend class="gallery-sr-only">Тип материала</legend>
+        {types.map(({ id, name }) => (
+          <label>
+            <input type="radio" name="type" value={id} checked={id === ''} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </fieldset>
+    </form>
+
+    <p class="gallery-sr-only" role="status" data-gallery-status></p>
+    <p class="gallery-empty" data-gallery-empty hidden={items.length > 0}>
+      {items.length > 0 ? 'По этим фильтрам ничего не найдено.' : 'Материалы галереи пока не добавлены.'}
+    </p>
+
+    <ul class="gallery-grid" aria-label="Материалы галереи">
+      {items.map(({ id, direction, type, src, thumbnail, title, alt }) => {
+        const preview = thumbnail ?? (type === 'photo' ? src : undefined);
+        return (
+          <li data-gallery-item data-direction={direction} data-type={type}>
+            <a
+              class="gallery-card"
+              href={galleryMediaPath + src}
+              aria-labelledby={'gallery-title-' + id}
+              aria-describedby={'gallery-type-' + id}
+              data-title={title}
+              data-alt={alt ?? title}
+              data-poster={thumbnail ? galleryMediaPath + thumbnail : undefined}
+            >
+              <span class="gallery-preview">
+                {preview && <img src={galleryMediaPath + preview} alt="" width="480" height="640" loading="lazy" decoding="async" />}
+                {type === 'video' && <span class="gallery-play" aria-hidden="true">▶</span>}
+              </span>
+              <span class="gallery-card-info">
+                <strong id={'gallery-title-' + id}>{title}</strong>
+                <span id={'gallery-type-' + id}>{names.get(direction ?? '') ?? 'Студия'} · {type === 'photo' ? 'Фото' : 'Видео'}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <PhotoViewer id="school-gallery-viewer" label="Просмотр галереи">
+      <div class="gallery-viewer-footer">
+        <button class="gallery-viewer-step" type="button" aria-label="Предыдущий материал" data-step="-1">‹</button>
+        <p class="gallery-viewer-caption" aria-live="polite">
+          <span data-viewer-title></span>
+          <span data-viewer-count></span>
+        </p>
+        <button class="gallery-viewer-step" type="button" aria-label="Следующий материал" data-step="1">›</button>
+      </div>
+    </PhotoViewer>
+  </div>
+</SiteLayout>
+
+<script>
+  import { initSchoolGallery } from '../../scripts/school-gallery-ui';
+
+  const gallery = document.querySelector<HTMLElement>('.school-gallery');
+  if (gallery) initSchoolGallery(gallery);
+</script>

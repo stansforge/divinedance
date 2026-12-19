@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import SchoolTeacher from '../../../components/SchoolTeacher.astro';
 import { schoolBookingUrl } from '../../../config/appevent';
+import { sitePages } from '../../../config/site';
 import { listSchoolArtwork, schoolArtworkName } from '../../../data/school-artwork';
 import { readSchoolProgramDetails } from '../../../data/school-program-details';
 import { schoolPrograms, type SchoolProgram } from '../../../data/school';
@@ -89,9 +90,14 @@ const hasCover = artwork.includes(cover);
           ) : <p>Стоимость и варианты абонементов можно уточнить у студии.</p>}
         </details>
 
-        <a class="action-button program-cta" href={schoolBookingUrl} data-metrika-goal="class_booking_click">
-          Записаться в AppEvent <span aria-hidden="true">↗</span>
-        </a>
+        <div class="program-actions">
+          <a class="action-button program-gallery-link" href={sitePages.gallery.path + '?direction=' + encodeURIComponent(program.id)}>
+            Фото и видео <span aria-hidden="true">→</span>
+          </a>
+          <a class="action-button program-cta" href={schoolBookingUrl} data-metrika-goal="class_booking_click">
+            Записаться в AppEvent <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </article>
   </div>

@@ -17,6 +17,12 @@ export const sitePages = {
     title: 'Школа танцев в СПб — Divine Dance by Kristina',
     description: 'Бачата Lady Style, Zumba, растяжка и индивидуальные занятия рядом с метро «Садовая» в Санкт-Петербурге. Преподаватели, абонементы и запись.',
   },
+  gallery: {
+    path: '/gallery/',
+    label: 'Галерея',
+    title: 'Галерея школы танцев — Divine Dance by Kristina',
+    description: 'Фотографии и видео танцевального движения Divine Dance. Выберите направление и тип материалов.',
+  },
   rent: {
     path: '/rent/',
     label: 'Аренда залов',

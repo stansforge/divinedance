@@ -1,4 +1,7 @@
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import type { Plugin } from 'vite';
+import { galleryMediaPath, serveGalleryMedia } from '../data/gallery-media';
 import { servePhotoFile } from '../data/photo-files';
 import { listSchoolArtwork, schoolArtworkDirectory } from '../data/school-artwork';
 import { listRoomPhotos } from '../data/room-photos';
@@ -42,19 +45,32 @@ export const localMedia: Plugin = {
   configureServer(server) {
     server.middlewares.use(async (request, response, next) => {
       const url = request.url?.split('?', 1)[0] ?? '';
-      if ((!url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/'))
+      const isGalleryMedia = url.startsWith(galleryMediaPath);
+      if ((!isGalleryMedia && !url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/'))
         || (request.method !== 'GET' && request.method !== 'HEAD')) {
         return next();
       }
 
       try {
+        if (isGalleryMedia) {
+          const result = await serveGalleryMedia(url.slice(galleryMediaPath.length), request.method, request.headers.range);
+          response.statusCode = result.status;
+          result.headers.forEach((value, name) => response.setHeader(name, value));
+          if (result.body) {
+            await pipeline(Readable.fromWeb(result.body as Parameters<typeof Readable.fromWeb>[0]), response);
+          } else {
+            response.end();
+          }
+          return;
+        }
+
         const photo = await findPhoto(url);
         const result = photo ? await servePhotoFile(photo.directory, photo.name) : new Response(null, { status: 404 });
         response.statusCode = result.status;
         result.headers.forEach((value, name) => response.setHeader(name, value));
         response.end(request.method === 'HEAD' ? undefined : Buffer.from(await result.arrayBuffer()));
       } catch (error) {
-        next(error);
+        if (!response.destroyed) next(error);
       }
     });
   },

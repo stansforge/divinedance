@@ -1,9 +1,11 @@
 ---
+import { sitePages } from '../config/site';
 import { studioContact } from '../config/studio';
 
 const navigation: { label: string; href?: string }[] = [
   { label: 'Главная', href: '/' },
   { label: 'Школа танцев', href: '/school/' },
+  { label: sitePages.gallery.label, href: sitePages.gallery.path },
   { label: 'Аренда залов', href: '/rent/' },
   { label: 'О студии' },
   { label: 'Контакты', href: '/contacts/' },
