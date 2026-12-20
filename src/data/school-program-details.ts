@@ -68,7 +68,7 @@ interface SchoolOverview {
 
 const defaultOverview: SchoolOverview = {
   eyebrow: 'Танцевальное движение Divine Dance',
-  title: 'Школа танцев',
+  title: 'Студия танца',
   description: 'Развиваем женские и парные направления. Проводим групповые и индивидуальные занятия у метро «Садовая».',
   sections: overviewSections,
 };

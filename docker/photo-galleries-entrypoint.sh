@@ -34,7 +34,7 @@ write_gallery() (
             case "$name" in
                 Group_price.png) alt='Абонементы на групповые занятия' ;;
                 Indiv_price.png) alt='Абонементы на индивидуальные занятия' ;;
-                *) alt='Промо абонемента школы танцев' ;;
+                *) alt='Промо абонемента студии танца' ;;
             esac
             printf '<a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$alt" >> "$fragment" || return 1
         fi

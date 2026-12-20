@@ -8,19 +8,19 @@ export const sitePages = {
   home: {
     path: '/',
     label: 'Главная',
-    title: 'Divine Dance by Kristina — школа танцев и аренда залов в СПб',
-    description: 'Школа танцев и почасовая аренда залов в Санкт-Петербурге рядом с метро «Садовая». Групповые и индивидуальные занятия, два зала для репетиций и мероприятий.',
+    title: 'Divine Dance by Kristina — студия танца и аренда залов в СПб',
+    description: 'Студия танца и почасовая аренда залов в Санкт-Петербурге рядом с метро «Садовая». Групповые и индивидуальные занятия, два зала для репетиций и мероприятий.',
   },
   school: {
     path: '/school/',
-    label: 'Школа танцев',
-    title: 'Школа танцев в СПб — Divine Dance by Kristina',
+    label: 'Студия танца',
+    title: 'Студия танца в СПб — Divine Dance by Kristina',
     description: 'Бачата Lady Style, Zumba, растяжка и индивидуальные занятия рядом с метро «Садовая» в Санкт-Петербурге. Преподаватели, абонементы и запись.',
   },
   gallery: {
     path: '/gallery/',
     label: 'Галерея',
-    title: 'Галерея школы танцев — Divine Dance by Kristina',
+    title: 'Галерея студии танца — Divine Dance by Kristina',
     description: 'Фотографии и видео танцевального движения Divine Dance. Выберите направление и тип материалов.',
   },
   rent: {

@@ -14,7 +14,7 @@ function renderChoices(field: string, options: readonly { id: string; name: stri
 export function renderSchoolGallery({ programs, items }: GalleryContent) {
   const names = new Map(programs.map(({ id, name }) => [id, name]));
   const directions = [{ id: '', name: 'Все направления' }, ...programs];
-  return `<header class="gallery-heading"><h1>Галерея школы</h1></header>
+  return `<header class="gallery-heading"><h1>Галерея студии</h1></header>
     <form class="gallery-filters" aria-label="Фильтры галереи" hidden>
       <fieldset><legend class="gallery-sr-only">Направление</legend>${renderChoices('direction', directions)}</fieldset>
       <fieldset><legend class="gallery-sr-only">Тип материала</legend>${renderChoices('type', types)}</fieldset>
