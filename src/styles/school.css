@@ -86,10 +86,6 @@
   color: var(--color-muted);
 }
 
-.school-direction-copy .school-direction-schedule {
-  font-size: 0.75rem;
-}
-
 .school-direction-more {
   display: inline-flex;
   align-items: baseline;

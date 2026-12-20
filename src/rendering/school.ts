@@ -49,7 +49,6 @@ export function renderSchoolOverview(school: SchoolContent) {
             <div class="school-direction-copy">
               <h2 id="${id}-title">${html(program.name)}</h2>
               <p>${html(program.description)}</p>
-              <p class="school-direction-schedule">Расписание:<br>${html(program.schedule?.trim() || 'На уточнении')}</p>
               <span class="school-direction-more" aria-hidden="true">Подробнее <span>→</span></span>
             </div>
           </a>
