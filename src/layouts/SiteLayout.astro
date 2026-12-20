@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { page, interior = false, programs } = Astro.props;
-const imageAlt = page === 'rent' ? 'Большой зал Divine Dance' : 'Обложка студии танца Divine Dance';
+const imageAlt = page === 'rent' ? 'Зал Divine' : 'Обложка студии танца Divine Dance';
 const socialImage = await getImage({
   src: page === 'rent' ? hallImage : schoolImage,
   width: 1200,

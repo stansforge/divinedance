@@ -16,13 +16,13 @@ const steps = [
 ];
 ---
 
-<div class="room-photos" role="group" aria-label={`Фотографии — ${name}`}>
+<div class="room-photos" role="group" aria-label={`Фотографии зала ${name}`}>
   <div class="room-photo-track" id={trackId} tabindex="0">
     {photos.map(({ slug }, index) => {
       const src = `/rooms-photo/${folder}/${slug}`;
       return (
         <a href={src}>
-          <img {src} alt={`${name}, фото ${index + 1}`} loading="lazy" decoding="async" />
+          <img {src} alt={`Зал ${name}, фото ${index + 1}`} loading="lazy" decoding="async" />
         </a>
       );
     })}
@@ -36,7 +36,7 @@ const steps = [
       </button>
     ))}
   </div>
-  <PhotoViewer id={`room-photo-viewer-${folder}`} label={`Просмотр фотографий — ${name}`}>
+  <PhotoViewer id={`room-photo-viewer-${folder}`} label={`Просмотр фотографий зала ${name}`}>
     <div class="room-photo-controls" data-viewer-controls hidden>
       {steps.map(({ delta, label, arrow }) => (
         <button type="button" aria-label={label} data-step={delta}>

@@ -45,8 +45,8 @@ write_gallery() (
 
 write_galleries() {
     write_gallery /school-prices school-prices.html &&
-    write_gallery /rooms-photo/large room-photos-large.html 'Большой зал' &&
-    write_gallery /rooms-photo/small room-photos-small.html 'Малый зал'
+    write_gallery /rooms-photo/large room-photos-large.html 'Зал Divine' &&
+    write_gallery /rooms-photo/small room-photos-small.html 'Зал Dance'
 }
 
 write_tariffs() (
