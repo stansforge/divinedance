@@ -146,6 +146,11 @@ body.interior {
   background: linear-gradient(140deg, var(--color-surface), var(--panel-dark) 72%);
 }
 
+.rental-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
 .school-teacher {
   display: grid;
   grid-template-columns: minmax(0, var(--school-thumbnail-width)) minmax(0, 1fr);
@@ -161,6 +166,11 @@ body.interior {
 
 :is(.rental-card-content, .morning-rate, .rental-terms) {
   padding: clamp(1.125rem, 3vw, 2rem);
+}
+
+.rental-card-content {
+  display: flex;
+  flex-direction: column;
 }
 
 :is(.school-teacher, .rental-card-content, .morning-rate) > p {
@@ -203,8 +213,13 @@ body.interior {
   white-space: nowrap;
 }
 
+.rental-card-content > p:last-of-type {
+  margin-block-end: 1rem;
+}
+
 .rental-card-content > .action-button {
-  margin-block-start: 1rem;
+  align-self: flex-start;
+  margin-block-start: auto;
 }
 
 .rental-terms ul {
