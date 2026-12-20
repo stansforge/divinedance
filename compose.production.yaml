@@ -6,6 +6,7 @@ services:
     ports:
       - "127.0.0.1:8082:80"
     volumes:
+      - /opt/divinedance/media:/var/www-tariffs:ro
       - /opt/divinedance/media:/var/www-school:ro
       - /opt/divinedance/media/school_prices:/var/www-media/school-prices:ro
       - /opt/divinedance/media/rooms_photo/large:/var/www-media/rooms-photo/large:ro

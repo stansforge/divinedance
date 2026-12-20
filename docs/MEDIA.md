@@ -160,7 +160,7 @@
 
 ## Тарифы аренды
 
-В новой версии основной файл — `rent_tariffs.json` в корне рабочей папки сайта. Для dev это `/opt/divinedance/media/dev/rent_tariffs.json`. Для основного сайта целевой путь — `/opt/divinedance/media/rent_tariffs.json`, если к его контейнеру подключён источник тарифов.
+Обновлённые контейнеры читают `rent_tariffs.json` в корне рабочей папки сайта. Для dev это `/opt/divinedance/media/dev/rent_tariffs.json`, для основного сайта — `/opt/divinedance/media/rent_tariffs.json`. Порядок установки production Compose описан в [документации развёртывания](DEPLOYMENT.md#действующая-конфигурация-vps).
 
 **Опубликованный dev-образ коммита `3f065bf` читает `/opt/divinedance/media/dev/tariffs.json`.** При переходе на новую версию перенесите актуальные данные в `/opt/divinedance/media/dev/rent_tariffs.json`. Новая версия читает только `rent_tariffs.json`. При запуске без этого файла отображаются базовые тарифы.
 
