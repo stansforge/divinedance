@@ -17,7 +17,7 @@ const mediaTypes = new Map([
 ]);
 
 export function galleryMediaType(name: string) {
-  if (!/^(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9][a-z0-9-]*\.[a-z0-9]+$/i.test(name)) return undefined;
+  if (!/^(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9_][a-z0-9_-]*\.[a-z0-9]+$/i.test(name)) return undefined;
   return mediaTypes.get(extname(name).toLowerCase());
 }
 
