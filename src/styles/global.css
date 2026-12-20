@@ -124,7 +124,6 @@ body {
   .program-intro > :is(h1, p),
   .program-schedule > p:first-of-type,
   .program-price-list > li,
-  .gallery-filters input[name='direction'] + span,
   .gallery-card-info > :is(strong, span),
   .gallery-viewer-caption > [data-viewer-title]
 ) {
