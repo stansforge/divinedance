@@ -56,7 +56,8 @@ export function renderSchoolOverview(school: SchoolContent) {
       }).join('')}
     </ul>`,
     teachers: () => teachers.length ? `<section class="school-section" aria-labelledby="school-teachers-title">
-      <h2 id="school-teachers-title">Преподаватели</h2>
+      <h2 id="school-teachers-title">Наставники</h2>
+      <p class="school-teachers-description">Профессиональные танцоры</p>
       <div class="school-teachers">${teachers.map((teacher) => renderTeacher(teacher, school)).join('')}</div>
     </section>` : '',
     booking: () => `<div class="school-booking">${renderBooking(schoolBookingUrl, 'Расписание и запись в AppEvent')}</div>`,
@@ -83,7 +84,7 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
   const prices = program.prices ?? [];
   const sections = {
     teachers: () => `<section class="program-staff" aria-labelledby="program-teachers-title">
-      <h2 id="program-teachers-title">${teachers.length > 1 ? 'Преподаватели' : 'Преподаватель'}</h2>
+      <h2 id="program-teachers-title">${teachers.length > 1 ? 'Наставники' : 'Наставник'}</h2>
       ${teachers.length ? `<div class="program-teachers">${teachers.map((teacher) => renderTeacher(teacher, school)).join('')}</div>`
         : '<p>На уточнении</p>'}
     </section>`,

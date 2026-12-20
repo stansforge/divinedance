@@ -107,6 +107,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.school-teachers-description {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+}
+
 .school-booking {
   margin-block-start: clamp(1.5rem, 4vw, 2.75rem);
 }
