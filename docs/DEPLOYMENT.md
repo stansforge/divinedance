@@ -10,7 +10,16 @@
 
 ## Локальная разработка
 
-[Локальный Compose](../compose.yaml) собирает образ из исходников через `build: .`. Проверки выполняются командами `npm ci`, `npm run check`, `npm run build` и `docker compose config`. Для обычной разработки используется `npm run dev`. Новые URL направлений проверяйте в Nginx через `docker compose up -d --build`. `astro dev` читает актуальные данные, но сохраняет список динамических маршрутов в кэше. Для изолированного предпросмотра в Windows задайте `$env:WEB_PORT = '4326'` и запустите `docker compose -p divinedance-school-stage4 up -d --build --wait`. После первого запуска изменения файлов в `media/` видны при обновлении страницы в течение нескольких секунд.
+[Локальный Compose](../compose.yaml) собирает образ из исходников через `build: .`. Проверки выполняются командами `npm ci`, `npm run check`, `npm run build` и `docker compose config`. Для обычной разработки используется `npm run dev`. Новые URL направлений проверяйте в Nginx через `docker compose up -d --build`. `astro dev` читает актуальные данные, но сохраняет список динамических маршрутов в кэше.
+
+Для локального стенда с контентом из `media/dev/` выполните команды ниже из корня репозитория в PowerShell. [Дополнение Compose](../compose.local-dev.yaml) подключает эту папку и её подпапки только для чтения. Если контент ещё не скопирован после клонирования, Compose создаст нужные каталоги. После сохранения файлов подождите несколько секунд и обновите страницу.
+
+```powershell
+$env:WEB_PORT = '4326'
+docker compose -p divinedance-school-stage4 -f compose.yaml -f compose.local-dev.yaml up -d --build --wait
+```
+
+Адрес локального стенда — [http://127.0.0.1:4326/](http://127.0.0.1:4326/).
 
 ## Отдельный стенд dev.divinedance.ru
 

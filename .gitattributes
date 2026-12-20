@@ -1,2 +1,2 @@
-docker/photo-galleries-entrypoint.sh text eol=lf
+docker/*.sh text eol=lf
 deploy/*.sh text eol=lf
