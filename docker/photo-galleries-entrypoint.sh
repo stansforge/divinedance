@@ -3,7 +3,7 @@ set -eu
 
 runtime=/run/divinedance
 tariff_directory=/var/www-tariffs
-tariff_file=$tariff_directory/tariffs.json
+tariff_file=$tariff_directory/rent_tariffs.json
 tariff_signature=
 mkdir -p "$runtime" "$tariff_directory"
 
@@ -65,7 +65,7 @@ refresh_tariffs() {
     [ -n "$tariff_signature" ] || return 0
 
     if ! write_tariffs "$tariff_file" 2>/dev/null; then
-        printf '%s\n' 'Invalid media/tariffs.json; keeping previous tariffs.' >&2
+        printf '%s\n' 'Invalid media/rent_tariffs.json; keeping previous tariffs.' >&2
     fi
 }
 

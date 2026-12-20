@@ -26,7 +26,7 @@ function validPeriod(period: TariffPeriod | undefined): boolean {
 
 export function readRentalTariffs(): RentalTariffs {
   try {
-    const raw = readFileSync(resolve('media', 'tariffs.json'), 'utf8').replace(/^\uFEFF/, '');
+    const raw = readFileSync(resolve('media', 'rent_tariffs.json'), 'utf8').replace(/^\uFEFF/, '');
     const tariffs = JSON.parse(raw) as RentalTariffs | null;
     if (tariffs && rentalTariffPeriods.every((period) => validPeriod(tariffs[period]))) {
       lastValid = tariffs;
