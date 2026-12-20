@@ -93,11 +93,11 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
       <p>${html(program.schedule?.trim() || 'На уточнении')}</p>
       <p>Продолжительность — <time datetime="PT${minutes}M">${durationFormat.format(minutes)}</time></p>
     </section>`,
-    prices: () => `<details class="program-prices">
-      <summary>Стоимость и абонементы ${prices.length ? '' : '<span class="program-price-note">На уточнении</span>'}</summary>
+    prices: () => `<section class="program-prices" aria-labelledby="program-prices-title">
+      <h2 id="program-prices-title">Стоимость и абонементы</h2>
       ${prices.length ? `<ul class="program-price-list">${prices.map((price) => `<li>${html(price)}</li>`).join('')}</ul>`
-        : '<p>Стоимость и варианты абонементов можно уточнить у студии.</p>'}
-    </details>`,
+        : '<p>На уточнении</p><p>Стоимость и варианты абонементов можно уточнить у студии.</p>'}
+    </section>`,
     actions: () => `<div class="program-actions">
       <a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
         Фото и видео <span aria-hidden="true">→</span>
