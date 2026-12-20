@@ -117,6 +117,20 @@ body {
   font-weight: var(--weight-semibold);
 }
 
+:where(
+  .school-intro > :is(h1, p),
+  .school-direction-copy > :is(h2, p),
+  .school-teacher > div > :is(h3, p),
+  .program-intro > :is(h1, p),
+  .program-schedule > p:first-of-type,
+  .program-price-list > li,
+  .gallery-filters input[name='direction'] + span,
+  .gallery-card-info > :is(strong, span),
+  .gallery-viewer-caption > [data-viewer-title]
+) {
+  white-space: pre-line;
+}
+
 .hero {
   position: relative;
   isolation: isolate;
