@@ -13,7 +13,7 @@ write_gallery() (
     room_name=${3:-}
     photos=/var/www-media$url_prefix
 
-    fragment=$(mktemp "$runtime/gallery.XXXXXX")
+    fragment=$(mktemp "$runtime/gallery.XXXXXX") || return 1
     trap 'rm -f "$fragment"' EXIT
     index=0
 
@@ -29,24 +29,23 @@ write_gallery() (
         url=$url_prefix/$encoded
         if [ -n "$room_name" ]; then
             index=$((index + 1))
-            printf '<a href="%s"><img src="%s" alt="%s, фото %d" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$room_name" "$index" >> "$fragment"
+            printf '<a href="%s"><img src="%s" alt="%s, фото %d" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$room_name" "$index" >> "$fragment" || return 1
         else
             case "$name" in
                 Group_price.png) alt='Абонементы на групповые занятия' ;;
                 Indiv_price.png) alt='Абонементы на индивидуальные занятия' ;;
                 *) alt='Промо абонемента школы танцев' ;;
             esac
-            printf '<a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$alt" >> "$fragment"
+            printf '<a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$alt" >> "$fragment" || return 1
         fi
     done
 
-    chmod 644 "$fragment"
-    mv -f "$fragment" "$runtime/$output"
+    chmod 644 "$fragment" && mv -f "$fragment" "$runtime/$output"
 )
 
 write_galleries() {
-    write_gallery /school-prices school-prices.html
-    write_gallery /rooms-photo/large room-photos-large.html 'Большой зал'
+    write_gallery /school-prices school-prices.html &&
+    write_gallery /rooms-photo/large room-photos-large.html 'Большой зал' &&
     write_gallery /rooms-photo/small room-photos-small.html 'Малый зал'
 }
 
@@ -79,10 +78,8 @@ watch_media() {
             *) sleep 5 ;;
         esac
 
-        current=$(stat -c '%y' "$@")
-        if [ "$current" != "$signature" ]; then
+        if current=$(stat -c '%i %y %z' "$@") && [ "$current" != "$signature" ] && write_galleries; then
             signature=$current
-            write_galleries
         fi
         refresh_tariffs
     done
@@ -90,7 +87,7 @@ watch_media() {
 
 set -- /var/www-media/school-prices /var/www-media/rooms-photo/large /var/www-media/rooms-photo/small
 mkdir -p "$@"
-signature=$(stat -c '%y' "$@")
+signature=$(stat -c '%i %y %z' "$@")
 write_galleries
 write_tariffs /etc/divinedance/tariffs-default.json
 refresh_tariffs
