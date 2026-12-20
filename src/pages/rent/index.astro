@@ -32,7 +32,12 @@ import '../../styles/interior.css';
             <RoomPhotos folder={photoFolder} {name} />
             <div class="rental-card-content">
               <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
-              {description.map((paragraph) => <p>{paragraph}</p>)}
+              <div class="rental-card-description" id={`rent-description-${id}`}>
+                {description.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+              <button class="rental-description-toggle" type="button" aria-controls={`rent-description-${id}`} aria-expanded="false" hidden>
+                Читать полностью
+              </button>
               <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel} data-metrika-goal="hall_booking_click">Забронировать <span aria-hidden="true">↗</span></a>
             </div>
           </section>
@@ -78,3 +83,32 @@ import '../../styles/interior.css';
   </div>
   <script slot="body-end" is:inline id="aeWidgetScript" src={hallWidgetScript} async charset="UTF-8"></script>
 </SiteLayout>
+
+<script>
+  const mobile = window.matchMedia('(width < 48rem)');
+
+  for (const card of document.querySelectorAll('.rental-card-content')) {
+    const description = card.querySelector<HTMLElement>('.rental-card-description');
+    const toggle = card.querySelector<HTMLButtonElement>('.rental-description-toggle');
+    if (!description || !toggle) continue;
+
+    let expanded = false;
+
+    const updateDescription = () => {
+      description.toggleAttribute('data-collapsed', mobile.matches);
+      const overflows = mobile.matches && description.scrollHeight > description.clientHeight + 1;
+      description.toggleAttribute('data-collapsed', overflows && !expanded);
+      toggle.hidden = !overflows;
+      toggle.setAttribute('aria-expanded', String(overflows && expanded));
+      toggle.textContent = expanded ? 'Свернуть' : 'Читать полностью';
+    };
+
+    toggle.addEventListener('click', () => {
+      expanded = !expanded;
+      updateDescription();
+    });
+    window.addEventListener('resize', updateDescription);
+    void document.fonts.ready.then(updateDescription);
+    updateDescription();
+  }
+</script>

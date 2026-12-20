@@ -173,11 +173,11 @@ body.interior {
   flex-direction: column;
 }
 
-:is(.school-teacher, .rental-card-content, .morning-rate) > p {
+:is(.school-teacher, .rental-card-description, .morning-rate) > p {
   margin-block: 0.5rem 0;
 }
 
-:is(.rental-note, .school-teacher p, .rental-card-content > p, .rental-faq details p) {
+:is(.rental-note, .school-teacher p, .rental-card-description, .rental-faq details p) {
   color: var(--color-muted);
 }
 
@@ -213,7 +213,8 @@ body.interior {
   white-space: nowrap;
 }
 
-.rental-card-content > p:last-of-type {
+.rental-card-description {
+  display: flow-root;
   margin-block-end: 1rem;
 }
 
@@ -251,6 +252,38 @@ body.interior {
 .rental-faq details p {
   max-inline-size: 70ch;
   margin-block: 0 0.875rem;
+}
+
+@media (width < 48rem) {
+  .rental-card-description[data-collapsed] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1lh), transparent);
+  }
+
+  .rental-card-description:has(+ .rental-description-toggle:not([hidden])) {
+    margin-block-end: 0;
+  }
+
+  .rental-description-toggle:not([hidden]) {
+    align-self: flex-start;
+    min-block-size: 2.75rem;
+    margin-block-end: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-gold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .rental-description-toggle:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
 }
 
 @media (min-width: 48rem) {
