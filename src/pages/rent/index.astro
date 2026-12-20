@@ -32,7 +32,7 @@ import '../../styles/interior.css';
             <RoomPhotos folder={photoFolder} {name} />
             <div class="rental-card-content">
               <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
-              <p>{description}</p>
+              {description.map((paragraph) => <p>{paragraph}</p>)}
               <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel} data-metrika-goal="hall_booking_click">Забронировать <span aria-hidden="true">↗</span></a>
             </div>
           </section>
