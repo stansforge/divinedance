@@ -90,7 +90,7 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
     </section>`,
     schedule: () => `<section class="program-schedule" aria-labelledby="program-schedule-title">
       <h2 id="program-schedule-title">Расписание</h2>
-      <p>${html(program.schedule?.trim() || 'На уточнении')}</p>
+      <p>${html(program.schedule?.trim() || 'По предварительной записи')}</p>
       <p>Продолжительность — <time datetime="PT${minutes}M">${durationFormat.format(minutes)}</time></p>
     </section>`,
     prices: () => `<section class="program-prices" aria-labelledby="program-prices-title">
