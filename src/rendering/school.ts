@@ -29,8 +29,8 @@ function renderTeacher(teacher: SchoolTeacher, school: SchoolContent) {
   </section>`;
 }
 
-function renderBooking(url: string | undefined, label: string, extraClass = '') {
-  return `<a class="action-button${extraClass}" href="${html(url ?? schoolBookingUrl)}" data-metrika-goal="class_booking_click"${url ? '' : ' data-school-schedule'}>
+function renderBooking(url: string | undefined, label: string) {
+  return `<a class="action-button" href="${html(url ?? schoolBookingUrl)}" data-metrika-goal="class_booking_click"${url ? '' : ' data-school-schedule'}>
     ${label} <span aria-hidden="true">↗</span>
   </a>`;
 }
@@ -67,7 +67,7 @@ export function renderSchoolOverview(school: SchoolContent) {
       <div class="school-teachers">${teachers.map((teacher) => renderTeacher(teacher, school)).join('')}</div>
     </section>` : '',
     booking: () => `<div class="school-booking">
-      ${renderBooking(undefined, 'Расписание и запись в AppEvent')}
+      ${renderBooking(undefined, 'Расписание и запись')}
       ${renderStoreLink()}
     </div>`,
   };
@@ -91,6 +91,13 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
   const teachers = school.teachers.filter((teacher) => program.teacherIds?.includes(teacher.id));
   const minutes = program.durationMinutes ?? 60;
   const prices = program.prices ?? [];
+  const visibleSections = program.sections ?? programSections;
+  const showActions = visibleSections.includes('actions');
+  const bookingLink = showActions ? renderBooking(program.bookingUrl, 'Записаться на занятие') : '';
+  const galleryLink = showActions ? `<a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
+    Смотреть галерею <span aria-hidden="true">→</span>
+  </a>` : '';
+  const hasSchedule = visibleSections.includes('schedule');
   const sections = {
     teachers: () => `<section class="program-staff" aria-labelledby="program-teachers-title">
       <h2 id="program-teachers-title">${teachers.length > 1 ? 'Наставники' : 'Наставник'}</h2>
@@ -101,6 +108,7 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
       <h2 id="program-schedule-title">Расписание</h2>
       <p>${html(program.schedule?.trim() || 'По предварительной записи')}</p>
       <p>Продолжительность — <time datetime="PT${minutes}M">${durationFormat.format(minutes)}</time></p>
+      ${bookingLink}
     </section>`,
     prices: () => `<section class="program-prices" aria-labelledby="program-prices-title">
       <h2 id="program-prices-title">Стоимость и абонементы</h2>
@@ -108,25 +116,21 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
         : '<p>Актуальные цены на занятия и абонементы можно уточнить по телефону или в мессенджере.</p>'}
       ${renderStoreLink()}
     </section>`,
-    actions: () => `<div class="program-actions">
-      <a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
-        Фото и видео <span aria-hidden="true">→</span>
-      </a>
-      ${renderBooking(program.bookingUrl, 'Записаться в AppEvent', ' program-cta')}
-    </div>`,
+    actions: () => hasSchedule ? '' : bookingLink,
   };
 
   return `<div class="container program-page">
     <a class="program-back" href="/school/"><span aria-hidden="true">←</span> Назад</a>
     <article class="program-layout${coverHtml ? ' program-layout-with-cover' : ''}" aria-labelledby="program-title">
-      ${coverHtml}
+      ${coverHtml ? `<div class="program-media">${coverHtml}${galleryLink}</div>` : ''}
       <div class="program-copy">
         <header class="program-intro">
           <h1 id="program-title">${html(program.name)}</h1>
           <p class="program-lead">${html(program.description)}</p>
           <p>${html(program.details)}</p>
         </header>
-        ${(program.sections ?? programSections).map((section) => sections[section]()).join('')}
+        ${coverHtml ? '' : galleryLink}
+        ${visibleSections.map((section) => sections[section]()).join('')}
       </div>
     </article>
   </div>`;

@@ -112,7 +112,13 @@
 }
 
 .school-booking {
+  display: grid;
+  gap: 0.75rem;
   margin-block-start: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.school-booking > .action-button {
+  justify-content: center;
 }
 
 .program-back {
@@ -187,19 +193,20 @@
   color: var(--color-muted);
 }
 
-.program-actions {
-  margin-block-start: 1.25rem;
-}
-
-.program-gallery-link {
-  display: flex;
-  justify-content: center;
-}
-
-.program-cta {
-  margin-block-start: 1.25rem;
+.program-layout .action-button {
   inline-size: 100%;
   justify-content: center;
+  margin-block-start: 0.75rem;
+}
+
+.program-layout .program-gallery-link {
+  border-color: var(--color-gold);
+  background-color: transparent;
+  color: var(--color-gold);
+}
+
+.program-layout .program-gallery-link:hover {
+  background-color: rgb(217 183 126 / 10%);
 }
 
 @media (width < 48rem) {
@@ -211,29 +218,13 @@
 }
 
 @media (min-width: 48rem) {
-  .school-directions {
+  .school-directions,
+  .school-booking {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .program-layout-with-cover {
     grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
-  }
-
-  .program-cta {
-    inline-size: auto;
-  }
-}
-
-@media (min-width: 64rem) {
-  .program-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr);
-    gap: 0.75rem;
-  }
-
-  .program-actions > .action-button {
-    margin: 0;
-    justify-content: center;
   }
 }
 
