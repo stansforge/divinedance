@@ -27,6 +27,8 @@ function isProgram(value: unknown): value is SchoolProgram {
   if (!isRecord(value) || !isDetails(value)) return false;
   return typeof value.id === 'string' && schoolSlug.test(value.id)
     && isText(value.name) && isText(value.description) && isText(value.details)
+    && (value.seoTitle === undefined || typeof value.seoTitle === 'string')
+    && (value.seoDescription === undefined || typeof value.seoDescription === 'string')
     && (value.photoAlt === undefined || typeof value.photoAlt === 'string')
     && (value.hidden === undefined || typeof value.hidden === 'boolean')
     && (value.bookingUrl === undefined || isBookingUrl(value.bookingUrl))

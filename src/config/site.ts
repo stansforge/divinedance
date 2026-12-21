@@ -40,10 +40,14 @@ export const sitePages = {
 export type SitePage = keyof typeof sitePages;
 
 export function schoolProgramMetadata(program: SchoolProgram) {
+  const title = program.seoTitle?.trim() || `${program.name} в Санкт-Петербурге — ${siteName}`;
+  const description = program.seoDescription?.trim()
+    || `${program.description} Танцевальное движение Divine Dance у метро «Садовая».`;
+
   return {
     path: schoolProgramPath(program.id),
     label: program.name,
-    title: program.name + ' в Санкт-Петербурге — ' + siteName,
-    description: program.description + ' Танцевальное движение Divine Dance у метро «Садовая».',
+    title: title.replace(/\s+/g, ' ').trim(),
+    description: description.replace(/\s+/g, ' ').trim(),
   };
 }

@@ -6,6 +6,8 @@ export interface SchoolProgram {
   name: string;
   description: string;
   details: string;
+  seoTitle?: string;
+  seoDescription?: string;
   teacherIds?: readonly string[];
   photoAlt?: string;
   schedule?: string;
