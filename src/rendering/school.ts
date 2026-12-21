@@ -96,7 +96,7 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
     prices: () => `<section class="program-prices" aria-labelledby="program-prices-title">
       <h2 id="program-prices-title">Стоимость и абонементы</h2>
       ${prices.length ? `<ul class="program-price-list">${prices.map((price) => `<li>${html(price)}</li>`).join('')}</ul>`
-        : '<p>На уточнении</p><p>Стоимость и варианты абонементов можно уточнить у студии.</p>'}
+        : '<p>Актуальные цены на занятия и абонементы можно уточнить по телефону или в мессенджере.</p>'}
     </section>`,
     actions: () => `<div class="program-actions">
       <a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
