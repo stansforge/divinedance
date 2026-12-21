@@ -1,7 +1,7 @@
 ---
 import RentalTariffs from '../../components/RentalTariffs.astro';
 import RoomPhotos from '../../components/RoomPhotos.astro';
-import { hallBookingFallback, hallBookingUrls, hallWidgetScript } from '../../config/appevent';
+import { bookingWidgetScript, hallBookingFallback, hallBookingUrls } from '../../config/appevent';
 import { studioContact } from '../../config/studio';
 import { rentalHalls } from '../../data/rental';
 import SiteLayout from '../../layouts/SiteLayout.astro';
@@ -81,7 +81,7 @@ import '../../styles/interior.css';
       </details>
     </section>
   </div>
-  <script slot="body-end" is:inline id="aeWidgetScript" src={hallWidgetScript} async charset="UTF-8"></script>
+  <script slot="body-end" is:inline id="aeWidgetScript" src={bookingWidgetScript} async charset="UTF-8"></script>
 </SiteLayout>
 
 <script>

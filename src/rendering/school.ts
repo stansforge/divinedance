@@ -29,9 +29,15 @@ function renderTeacher(teacher: SchoolTeacher, school: SchoolContent) {
   </section>`;
 }
 
-function renderBooking(url: string, label: string, extraClass = '') {
-  return `<a class="action-button${extraClass}" href="${html(url)}" data-metrika-goal="class_booking_click">
+function renderBooking(url: string | undefined, label: string, extraClass = '') {
+  return `<a class="action-button${extraClass}" href="${html(url ?? schoolBookingUrl)}" data-metrika-goal="class_booking_click"${url ? '' : ' data-school-schedule'}>
     ${label} <span aria-hidden="true">↗</span>
+  </a>`;
+}
+
+function renderStoreLink() {
+  return `<a class="action-button" href="${html(schoolBookingUrl)}" data-school-store>
+    Купить абонемент <span aria-hidden="true">↗</span>
   </a>`;
 }
 
@@ -60,7 +66,10 @@ export function renderSchoolOverview(school: SchoolContent) {
       <p class="school-teachers-description">Профессиональные танцоры</p>
       <div class="school-teachers">${teachers.map((teacher) => renderTeacher(teacher, school)).join('')}</div>
     </section>` : '',
-    booking: () => `<div class="school-booking">${renderBooking(schoolBookingUrl, 'Расписание и запись в AppEvent')}</div>`,
+    booking: () => `<div class="school-booking">
+      ${renderBooking(undefined, 'Расписание и запись в AppEvent')}
+      ${renderStoreLink()}
+    </div>`,
   };
   return `<div class="container school-page">
     <header class="school-intro">
@@ -97,12 +106,13 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
       <h2 id="program-prices-title">Стоимость и абонементы</h2>
       ${prices.length ? `<ul class="program-price-list">${prices.map((price) => `<li>${html(price)}</li>`).join('')}</ul>`
         : '<p>Актуальные цены на занятия и абонементы можно уточнить по телефону или в мессенджере.</p>'}
+      ${renderStoreLink()}
     </section>`,
     actions: () => `<div class="program-actions">
       <a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
         Фото и видео <span aria-hidden="true">→</span>
       </a>
-      ${renderBooking(program.bookingUrl ?? schoolBookingUrl, 'Записаться в AppEvent', ' program-cta')}
+      ${renderBooking(program.bookingUrl, 'Записаться в AppEvent', ' program-cta')}
     </div>`,
   };
 

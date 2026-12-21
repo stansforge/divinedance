@@ -4,6 +4,7 @@ import hallImage from '../assets/hall-large-equipment.webp';
 import schoolImage from '../assets/home-school.webp';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import { bookingWidgetScript, schoolBookingUrl, schoolScheduleWidgetHash, schoolStoreWidgetHash } from '../config/appevent';
 import { siteName, siteUrl, type SitePage } from '../config/site';
 import type { SchoolProgram } from '../data/school';
 import { sectionMarker } from '../rendering/html';
@@ -52,6 +53,22 @@ const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, pr
       <slot />
     </main>
     <AnalyticsConsent />
+    {(page === 'school' || typeof page === 'object') && (
+      <>
+        <script define:vars={{ schoolBookingUrl, schoolScheduleWidgetHash, schoolStoreWidgetHash }}>
+          const widgetLinks = document.querySelectorAll('[data-school-schedule], [data-school-store]');
+          for (const link of widgetLinks) {
+            link.setAttribute('href', link.hasAttribute('data-school-store') ? schoolStoreWidgetHash : schoolScheduleWidgetHash);
+          }
+
+          document.addEventListener('error', (event) => {
+            if (event.target?.id !== 'aeWidgetScript') return;
+            for (const link of widgetLinks) link.setAttribute('href', schoolBookingUrl);
+          }, true);
+        </script>
+        <script is:inline id="aeWidgetScript" src={bookingWidgetScript} async charset="UTF-8"></script>
+      </>
+    )}
     <slot name="body-end" />
   </body>
 </html>
