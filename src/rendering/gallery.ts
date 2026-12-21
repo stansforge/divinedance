@@ -29,12 +29,13 @@ export function renderSchoolGallery({ programs, items }: GalleryContent) {
     <ul class="gallery-grid" aria-label="Материалы галереи">
       ${items.map(({ id, direction, type, src, thumbnail, title, alt }) => {
         const preview = thumbnail ?? (type === 'photo' ? src : undefined);
+        const previewAlt = type === 'photo' ? alt ?? title : '';
         return `<li data-gallery-item${direction ? ` data-direction="${direction}"` : ''} data-type="${type}">
           <a class="gallery-card" href="${galleryMediaPath + src}"
             aria-labelledby="gallery-title-${id}" aria-describedby="gallery-type-${id}"
             data-title="${html(title)}" data-alt="${html(alt ?? title)}"${thumbnail ? ` data-poster="${galleryMediaPath + thumbnail}"` : ''}>
             <span class="gallery-preview">
-              ${preview ? `<img src="${galleryMediaPath + preview}" alt="" width="480" height="640" loading="lazy" decoding="async">` : ''}
+              ${preview ? `<img src="${galleryMediaPath + preview}" alt="${html(previewAlt)}" width="480" height="640" loading="lazy" decoding="async">` : ''}
               ${type === 'video' ? '<span class="gallery-play" aria-hidden="true">▶</span>' : ''}
             </span>
             <span class="gallery-card-info">
