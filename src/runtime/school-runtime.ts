@@ -2,16 +2,18 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, symlink, wr
 import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { readGalleryContent, readSchoolContent } from '../data/school-content';
+import { listSchoolPosters } from '../data/school-posters';
 import { schoolPrograms } from '../data/school';
 import { renderSchoolGallery } from '../rendering/gallery';
 import { replaceSection } from '../rendering/html';
+import { renderSchoolPosters } from '../rendering/posters';
 import { renderSchoolOverview, renderSchoolProgram } from '../rendering/school';
 import { renderPageMetadata, renderSitemap } from '../rendering/site-metadata';
 
 const siteRoot = resolve(process.env.DIVINEDANCE_SITE_ROOT ?? '/srv/divinedance');
 const runtime = resolve(process.env.DIVINEDANCE_SCHOOL_RUNTIME ?? '/run/divinedance/school');
-const [schoolTemplate, programTemplate, galleryTemplate] = await Promise.all([
-  'school/index.html', `school/${schoolPrograms[0].id}/index.html`, 'gallery/index.html',
+const [schoolTemplate, programTemplate, galleryTemplate, postersTemplate] = await Promise.all([
+  'school/index.html', `school/${schoolPrograms[0].id}/index.html`, 'gallery/index.html', 'posters/index.html',
 ].map((path) => readFile(join(siteRoot, path), 'utf8')));
 
 function templateSocialImage(template: string) {
@@ -26,7 +28,7 @@ let previous = new Map<string, string>();
 
 async function refresh() {
   const school = await readSchoolContent();
-  const gallery = await readGalleryContent(school.programs);
+  const [gallery, posters] = await Promise.all([readGalleryContent(school.programs), listSchoolPosters()]);
   const generate = (template: string, body: string, metadata?: string) => {
     const page = replaceSection(template, 'school-body', body);
     return metadata ? replaceSection(page, 'metadata', metadata) : page;
@@ -35,7 +37,9 @@ async function refresh() {
   const pages = new Map([
     ['school/index.html', generate(schoolTemplate, renderSchoolOverview(school), renderPageMetadata('school', socialImage, school.programs))],
     ['gallery/index.html', generate(galleryTemplate, renderSchoolGallery(gallery))],
-    ['sitemap.xml', renderSitemap(school.programs)],
+    ['posters/index.html', generate(postersTemplate, renderSchoolPosters(posters),
+      renderPageMetadata('posters', socialImage, undefined, posters.length === 0))],
+    ['sitemap.xml', renderSitemap(school.programs, posters.length > 0)],
   ]);
   for (const program of school.programs) {
     pages.set(`school/${program.id}/index.html`, generate(programTemplate, renderSchoolProgram(program, school),

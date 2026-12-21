@@ -94,7 +94,7 @@ export function renderSchoolProgram(program: SchoolProgram, school: SchoolConten
   const visibleSections = program.sections ?? programSections;
   const showActions = visibleSections.includes('actions');
   const bookingLink = showActions ? renderBooking(program.bookingUrl, 'Записаться на занятие') : '';
-  const galleryLink = showActions ? `<a class="action-button program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
+  const galleryLink = showActions ? `<a class="action-button action-button-outline program-gallery-link" href="${sitePages.gallery.path}?direction=${program.id}">
     Смотреть галерею <span aria-hidden="true">→</span>
   </a>` : '';
   const hasSchedule = visibleSections.includes('schedule');

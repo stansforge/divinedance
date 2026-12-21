@@ -15,9 +15,10 @@ interface Props {
   page: SitePage | SchoolProgram;
   interior?: boolean;
   programs?: readonly SchoolProgram[];
+  noindex?: boolean;
 }
 
-const { page, interior = false, programs } = Astro.props;
+const { page, interior = false, programs, noindex } = Astro.props;
 const imageAlt = page === 'rent' ? 'Зал Divine' : 'Обложка студии танца Divine Dance';
 const socialImage = await getImage({
   src: page === 'rent' ? hallImage : schoolImage,
@@ -27,7 +28,7 @@ const socialImage = await getImage({
   format: 'jpeg',
 });
 const imageUrl = new URL(socialImage.src, Astro.site ?? siteUrl).href;
-const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, programs));
+const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, programs, noindex));
 ---
 
 <!doctype html>

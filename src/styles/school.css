@@ -199,16 +199,6 @@
   margin-block-start: 0.75rem;
 }
 
-.program-layout .program-gallery-link {
-  border-color: var(--color-gold);
-  background-color: transparent;
-  color: var(--color-gold);
-}
-
-.program-layout .program-gallery-link:hover {
-  background-color: rgb(217 183 126 / 10%);
-}
-
 @media (width < 48rem) {
   .program-cover {
     /* At 2:3, this width caps the height at half the small viewport. */

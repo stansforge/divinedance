@@ -67,6 +67,16 @@ body.interior {
   background-color: #af1231;
 }
 
+.action-button-outline {
+  border-color: var(--color-gold);
+  background-color: transparent;
+  color: var(--color-gold);
+}
+
+.action-button-outline:hover {
+  background-color: color-mix(in srgb, var(--color-gold) 10%, transparent);
+}
+
 :is(.school-section, .available-halls, .rental-terms, .rental-faq) {
   margin-block-start: var(--section-gap);
   scroll-margin-block-start: 1rem;

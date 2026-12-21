@@ -1,0 +1,61 @@
+---
+import PhotoViewer from '../../components/PhotoViewer.astro';
+import { sitePages } from '../../config/site';
+import { listSchoolPosters } from '../../data/school-posters';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { sectionMarker } from '../../rendering/html';
+import { renderSchoolPosters } from '../../rendering/posters';
+import '../../styles/interior.css';
+import '../../styles/posters.css';
+
+const posters = await listSchoolPosters();
+const markup = sectionMarker('school-body', renderSchoolPosters(posters));
+---
+
+<SiteLayout page="posters" interior noindex={posters.length === 0}>
+  <div class="container poster-page">
+    <header>
+      <h1>{sitePages.posters.label}</h1>
+      <p>Анонсы мероприятий и акции студии.</p>
+    </header>
+    <Fragment set:html={markup} />
+    <PhotoViewer id="poster-image-viewer" label="Просмотр афиши" />
+  </div>
+</SiteLayout>
+
+<script>
+  const list = document.querySelector('.poster-list');
+  const viewer = document.querySelector<HTMLDialogElement>('#poster-image-viewer');
+  const stage = viewer?.querySelector('.photo-viewer-stage');
+
+  if (list && viewer && typeof viewer.showModal === 'function' && stage) {
+    let opener: HTMLAnchorElement | undefined;
+
+    list.addEventListener('click', (event) => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0
+        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || viewer.open) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.poster-image-link') : null;
+      const preview = link?.querySelector('img');
+      if (!link || !preview) return;
+
+      const image = new Image();
+      image.alt = preview.alt;
+      image.decoding = 'async';
+      image.src = link.href;
+      stage.replaceChildren(image);
+      opener = link;
+      viewer.showModal();
+      event.preventDefault();
+    });
+
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) viewer.close();
+    });
+
+    viewer.addEventListener('close', () => {
+      stage.replaceChildren();
+      opener?.focus({ preventScroll: true });
+      opener = undefined;
+    });
+  }
+</script>

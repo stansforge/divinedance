@@ -2,13 +2,22 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { Plugin } from 'vite';
 import { galleryMediaPath, serveGalleryMedia } from '../data/gallery-media';
-import { servePhotoFile } from '../data/photo-files';
+import { listPhotoFiles, servePhotoFile } from '../data/photo-files';
 import { listSchoolArtwork, listSchoolPortraits, schoolArtworkDirectory, schoolPortraitDirectory } from '../data/school-artwork';
 import { isSchoolImage } from '../data/school-media';
 import { listRoomPhotos } from '../data/room-photos';
+import { isPosterImage, posterDirectory, posterMediaPath } from '../data/school-posters';
 import { listSchoolPricePhotos, schoolPricesDirectory } from '../data/school-prices';
 
 async function findPhoto(url: string) {
+  if (url.startsWith(posterMediaPath)) {
+    const name = url.slice(posterMediaPath.length);
+    if (isPosterImage(name) && (await listPhotoFiles(posterDirectory)).includes(name)) {
+      return { directory: posterDirectory, name };
+    }
+    return;
+  }
+
   const schoolImage = /^\/(school-covers|school-teachers)\/([^/]+)$/.exec(url);
   if (schoolImage && isSchoolImage(schoolImage[2])) {
     const [, folder, name] = schoolImage;
@@ -49,7 +58,7 @@ export const localMedia: Plugin = {
     server.middlewares.use(async (request, response, next) => {
       const url = request.url?.split('?', 1)[0] ?? '';
       const isGalleryMedia = url.startsWith(galleryMediaPath);
-      if ((!isGalleryMedia && !url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/') && !url.startsWith('/school-teachers/'))
+      if ((!isGalleryMedia && !url.startsWith(posterMediaPath) && !url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/') && !url.startsWith('/school-teachers/'))
         || (request.method !== 'GET' && request.method !== 'HEAD')) {
         return next();
       }

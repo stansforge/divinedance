@@ -23,6 +23,12 @@ export const sitePages = {
     title: 'Галерея студии танца — Divine Dance by Kristina',
     description: 'Фотографии и видео танцевального движения Divine Dance. Выберите направление и тип материалов.',
   },
+  posters: {
+    path: '/posters/',
+    label: 'Афиша',
+    title: 'Афиша танцевальных мероприятий в СПб — Divine Dance by Kristina',
+    description: 'Анонсы мастер-классов, открытых уроков, танцевальных мероприятий и акций студии Divine Dance by Kristina в Санкт-Петербурге.',
+  },
   rent: {
     path: '/rent/',
     label: 'Аренда залов',
