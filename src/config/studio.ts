@@ -9,4 +9,5 @@ export const studioContact = {
   vkUrl: 'https://vk.com/club239732498',
   telegramUrl: 'https://t.me/SPB_Tina_Borke',
   whatsappUrl: 'https://wa.me/79006225693',
+  avitoRentalUrl: 'https://www.avito.ru/sankt-peterburg/predlozheniya_uslug/arenda_tantsevalnogo_zala_spb_8436814689?context=H4sIAAAAAAAA_0q0MrKqLrYytlIqLkpWsi62srRSSkssyy_KLEktBvENrZQqQLSRkZVSaXyhX0mQaW5QlplPSYlRcXFaUlVaoJJ1LSAAAP__JhmE2EYAAAA',
 } as const;

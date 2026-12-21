@@ -27,10 +27,11 @@ import '../../styles/interior.css';
           <a href={studioContact.phoneHref} data-metrika-goal="phone_click">{studioContact.phone}</a>
           <a href={`mailto:${studioContact.email}`}>{studioContact.email}</a>
         </address>
-        <ul class="contact-messengers" aria-label="Мессенджеры">
+        <ul class="contact-links" aria-label="Студия на других площадках">
           <li><a href={studioContact.telegramUrl} data-metrika-goal="telegram_click">Telegram <span aria-hidden="true">↗</span></a></li>
           <li><a href={studioContact.whatsappUrl}>WhatsApp <span aria-hidden="true">↗</span></a></li>
           <li><a href={studioContact.vkUrl} data-metrika-goal="vk_click">ВКонтакте <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.avitoRentalUrl}>Аренда залов на Авито <span aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
     </div>
@@ -68,7 +69,7 @@ import '../../styles/interior.css';
   }
 
   .contact-panel .action-button,
-  .contact-messengers {
+  .contact-links {
     margin-block-start: 1.25rem;
   }
 
@@ -90,7 +91,7 @@ import '../../styles/interior.css';
     text-underline-offset: 0.22em;
   }
 
-  .contact-messengers {
+  .contact-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.625rem;
@@ -99,7 +100,7 @@ import '../../styles/interior.css';
     list-style: none;
   }
 
-  .contact-messengers a {
+  .contact-links a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -114,7 +115,7 @@ import '../../styles/interior.css';
   }
 
   .contact-details a:hover,
-  .contact-messengers a:hover {
+  .contact-links a:hover {
     color: var(--color-gold);
   }
 
