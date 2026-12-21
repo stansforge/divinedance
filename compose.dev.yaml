@@ -19,9 +19,6 @@ services:
         source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}"
         target: /var/www-tariffs
       - <<: *dev-media
-        source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}/school_prices"
-        target: /var/www-media/school-prices
-      - <<: *dev-media
         source: "${DIVINEDANCE_DEV_MEDIA_DIR:-/opt/divinedance/media/dev}/rooms_photo/large"
         target: /var/www-media/rooms-photo/large
       - <<: *dev-media

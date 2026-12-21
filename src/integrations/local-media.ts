@@ -7,7 +7,6 @@ import { listSchoolArtwork, listSchoolPortraits, schoolArtworkDirectory, schoolP
 import { isSchoolImage } from '../data/school-media';
 import { listRoomPhotos } from '../data/room-photos';
 import { isPosterImage, posterDirectory, posterMediaPath } from '../data/school-posters';
-import { listSchoolPricePhotos, schoolPricesDirectory } from '../data/school-prices';
 
 async function findPhoto(url: string) {
   if (url.startsWith(posterMediaPath)) {
@@ -27,21 +26,6 @@ async function findPhoto(url: string) {
     return;
   }
 
-  const schoolPhoto = /^\/school-prices\/([^/]+)$/.exec(url);
-  if (schoolPhoto) {
-    let name: string;
-    try {
-      name = decodeURIComponent(schoolPhoto[1]);
-    } catch {
-      return;
-    }
-
-    if ((await listSchoolPricePhotos()).includes(name)) {
-      return { directory: schoolPricesDirectory, name };
-    }
-    return;
-  }
-
   const roomPhoto = /^\/rooms-photo\/(large|small)\/([^/]+)$/.exec(url);
   if (roomPhoto) {
     const [, folder, slug] = roomPhoto;
@@ -58,7 +42,7 @@ export const localMedia: Plugin = {
     server.middlewares.use(async (request, response, next) => {
       const url = request.url?.split('?', 1)[0] ?? '';
       const isGalleryMedia = url.startsWith(galleryMediaPath);
-      if ((!isGalleryMedia && !url.startsWith(posterMediaPath) && !url.startsWith('/school-prices/') && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/') && !url.startsWith('/school-teachers/'))
+      if ((!isGalleryMedia && !url.startsWith(posterMediaPath) && !url.startsWith('/rooms-photo/') && !url.startsWith('/school-covers/') && !url.startsWith('/school-teachers/'))
         || (request.method !== 'GET' && request.method !== 'HEAD')) {
         return next();
       }

@@ -1,5 +1,7 @@
 # Гермесу — запуск dev.divinedance.ru
 
+Эта инструкция относится к первоначальному образу и Compose-файлу коммита `3f065bf`. Требования актуальной версии перечислены в [документации развёртывания](DEPLOYMENT.md#отдельный-стенд-devdivinedanceru).
+
 Поднимите отдельный закрытый стенд `dev.divinedance.ru`. Compose-проект `divinedance-dev`, сервис `web`, адрес контейнера на хосте `127.0.0.1:8083` и источник данных `/opt/divinedance/media/dev/`. Основной сайт `divinedance.ru` на `8082`, его контейнер, Nginx-конфиг и файлы в корне `/opt/divinedance/media/` не меняйте. [Отчёт о публикации dev-образа](https://github.com/stansforge/divinedance/actions/runs/50530062194)
 
 ## 1. Подготовить конфиги и файлы

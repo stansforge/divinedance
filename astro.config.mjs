@@ -2,10 +2,9 @@ import { mkdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { siteUrl } from './src/config/site.ts';
 import { roomPhotoDirectory } from './src/data/room-photos.ts';
-import { schoolPricesDirectory } from './src/data/school-prices.ts';
 import { localMedia } from './src/integrations/local-media.ts';
 
-for (const directory of [schoolPricesDirectory, roomPhotoDirectory('large'), roomPhotoDirectory('small')]) {
+for (const directory of [roomPhotoDirectory('large'), roomPhotoDirectory('small')]) {
   mkdirSync(directory, { recursive: true });
 }
 

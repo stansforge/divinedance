@@ -32,14 +32,14 @@ fetch_page() {
 }
 
 verify_public() {
-    local rent school images tag path response status mime size image_deadline
-    local image_pattern='<img[[:space:]]([^>]*[[:space:]])?src="/(school-prices|rooms-photo/(large|small))/([[:alnum:]_.~-]|%[[:xdigit:]]{2})+"'
+    local rent images tag path response status mime size image_deadline
+    local image_pattern='<img[[:space:]]([^>]*[[:space:]])?src="/rooms-photo/(large|small)/([[:alnum:]_.~-]|%[[:xdigit:]]{2})+"'
 
     fetch_page / >/dev/null || return 1
     rent=$(fetch_page /rent/) || return 1
-    school=$(fetch_page /school/) || return 1
-    if ! images=$(grep -Eo "$image_pattern" <<< "$rent"$'\n'"$school"); then
-        printf 'No gallery image found on /rent/ or /school/.\n' >&2
+    fetch_page /school/ >/dev/null || return 1
+    if ! images=$(grep -Eo "$image_pattern" <<< "$rent"); then
+        printf 'No gallery image found on /rent/.\n' >&2
         return 1
     fi
 

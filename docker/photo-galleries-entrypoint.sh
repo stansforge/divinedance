@@ -10,7 +10,7 @@ mkdir -p "$runtime" "$tariff_directory"
 write_gallery() (
     url_prefix=$1
     output=$2
-    room_name=${3:-}
+    room_name=$3
     photos=/var/www-media$url_prefix
 
     fragment=$(mktemp "$runtime/gallery.XXXXXX") || return 1
@@ -27,24 +27,14 @@ write_gallery() (
 
         encoded=$(printf '%s' "$name" | od -An -v -tx1 | awk '{ for (i = 1; i <= NF; i++) printf "%%%s", $i }')
         url=$url_prefix/$encoded
-        if [ -n "$room_name" ]; then
-            index=$((index + 1))
-            printf '<a href="%s"><img src="%s" alt="%s, фото %d" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$room_name" "$index" >> "$fragment" || return 1
-        else
-            case "$name" in
-                Group_price.png) alt='Абонементы на групповые занятия' ;;
-                Indiv_price.png) alt='Абонементы на индивидуальные занятия' ;;
-                *) alt='Промо абонемента студии танца' ;;
-            esac
-            printf '<a href="%s"><img src="%s" alt="%s" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$alt" >> "$fragment" || return 1
-        fi
+        index=$((index + 1))
+        printf '<a href="%s"><img src="%s" alt="%s, фото %d" loading="lazy" decoding="async"></a>\n' "$url" "$url" "$room_name" "$index" >> "$fragment" || return 1
     done
 
     chmod 644 "$fragment" && mv -f "$fragment" "$runtime/$output"
 )
 
 write_galleries() {
-    write_gallery /school-prices school-prices.html &&
     write_gallery /rooms-photo/large room-photos-large.html 'Зал Divine' &&
     write_gallery /rooms-photo/small room-photos-small.html 'Зал Dance'
 }
@@ -85,7 +75,7 @@ watch_media() {
     done
 }
 
-set -- /var/www-media/school-prices /var/www-media/rooms-photo/large /var/www-media/rooms-photo/small
+set -- /var/www-media/rooms-photo/large /var/www-media/rooms-photo/small
 mkdir -p "$@"
 signature=$(stat -c '%i %y %z' "$@")
 write_galleries
