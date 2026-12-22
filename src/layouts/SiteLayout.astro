@@ -224,13 +224,14 @@ const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, pr
     });
 
     function trackClick(event: MouseEvent) {
-      if (consent !== 'granted' || !(event.target instanceof Element)) return;
+      if (consent !== 'granted' || !event.isTrusted || !(event.target instanceof Element)) return;
       const goal = event.target.closest<HTMLElement>('[data-metrika-goal]')?.dataset.metrikaGoal;
       if (goal) analyticsWindow.ym?.(counterId, 'reachGoal', goal);
     }
 
-    document.addEventListener('click', trackClick, { capture: true });
-    document.addEventListener('auxclick', (event) => {
+    // Capture before the widget can intercept an early click and replay it with link.click().
+    window.addEventListener('click', trackClick, { capture: true });
+    window.addEventListener('auxclick', (event) => {
       if (event.button === 1) trackClick(event);
     }, { capture: true });
   }

@@ -46,7 +46,7 @@ function renderWidgetAction(link: string, withoutScript: string) {
 }
 
 function renderStoreLink() {
-  return renderWidgetAction(`<a class="action-button" href="${html(schoolStoreWidgetHash)}" data-school-store>
+  return renderWidgetAction(`<a class="action-button" href="${html(schoolStoreWidgetHash)}" data-school-store data-metrika-goal="subscription_store_click">
     Купить абонемент <span aria-hidden="true">↗</span>
   </a>`, 'Для просмотра абонементов включите JavaScript.');
 }
