@@ -2,15 +2,6 @@
   max-inline-size: 74rem;
 }
 
-.gallery-heading a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.gallery-heading a:is(:hover, :focus-visible) {
-  text-decoration: underline;
-}
-
 .gallery-empty {
   color: var(--color-muted);
 }

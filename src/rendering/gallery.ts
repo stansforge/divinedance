@@ -17,7 +17,7 @@ export function renderSchoolGallery({ programs, items }: GalleryContent) {
     { id: '', name: 'Все направления' },
     ...programs.map(({ id, name }) => ({ id, name: name.trim().split(/[\r\n]/, 1)[0].trimEnd() })),
   ];
-  return `<header class="gallery-heading"><h1>Галерея <a href="/"><strong>Divine Dance <em>by Kristina</em></strong></a></h1></header>
+  return `<header class="gallery-heading"><h1>Галерея <strong>Divine Dance <em>by Kristina</em></strong></h1></header>
     <form class="gallery-filters" aria-label="Фильтры галереи" hidden>
       <fieldset><legend class="gallery-sr-only">Направление</legend>${renderChoices('direction', directions)}</fieldset>
       <fieldset><legend class="gallery-sr-only">Тип материала</legend>${renderChoices('type', types)}</fieldset>
