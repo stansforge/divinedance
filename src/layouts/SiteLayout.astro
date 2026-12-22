@@ -4,7 +4,7 @@ import hallImage from '../assets/hall-large-equipment.webp';
 import schoolImage from '../assets/home-school.webp';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { bookingWidgetScript, schoolBookingUrl, schoolScheduleWidgetHash, schoolStoreWidgetHash } from '../config/appevent';
+import { bookingWidgetScript, schoolBookingUrl } from '../config/appevent';
 import { siteName, siteUrl, type SitePage } from '../config/site';
 import type { SchoolProgram } from '../data/school';
 import { sectionMarker } from '../rendering/html';
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { page, interior = false, programs, noindex } = Astro.props;
+const usesSchoolWidget = page === 'school' || typeof page === 'object';
 const imageAlt = page === 'rent' ? 'Зал Divine' : 'Обложка студии танца Divine Dance';
 const socialImage = await getImage({
   src: page === 'rent' ? hallImage : schoolImage,
@@ -47,6 +48,60 @@ const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, pr
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    {usesSchoolWidget && (
+      <script define:vars={{ schoolBookingUrl }}>
+        let state = 'loading';
+        let pendingLink;
+        const storeUnavailable = 'Магазин абонементов сейчас недоступен. Обновите страницу и попробуйте ещё раз.';
+        const setStatus = (link, message) => {
+          const status = link.parentElement?.querySelector('[data-school-widget-status]');
+          if (status) status.textContent = message;
+        };
+
+        document.addEventListener('click', (event) => {
+          const link = event.target instanceof Element
+            ? event.target.closest('a[data-school-schedule], a[data-school-store]')
+            : null;
+          if (!link || state === 'ready' || event.defaultPrevented || event.button !== 0
+            || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const store = link.hasAttribute('data-school-store');
+          if (state === 'failed' && !store) return;
+
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          if (state === 'failed') {
+            setStatus(link, storeUnavailable);
+            return;
+          }
+          if (pendingLink && pendingLink !== link) setStatus(pendingLink, '');
+          pendingLink = link;
+          setStatus(link, store ? 'Загружаем магазин абонементов…' : 'Загружаем расписание…');
+        }, true);
+
+        document.addEventListener('load', (event) => {
+          if (event.target?.id !== 'aeWidgetScript') return;
+          state = 'ready';
+          if (!pendingLink) return;
+          const link = pendingLink;
+          pendingLink = undefined;
+          setStatus(link, '');
+          link.click();
+        }, true);
+
+        document.addEventListener('error', (event) => {
+          if (event.target?.id !== 'aeWidgetScript') return;
+          state = 'failed';
+          for (const link of document.querySelectorAll('a[data-school-schedule]')) {
+            link.setAttribute('href', schoolBookingUrl);
+          }
+          if (!pendingLink) return;
+          setStatus(pendingLink, pendingLink.hasAttribute('data-school-store')
+            ? storeUnavailable
+            : 'Расписание не загрузилось. Нажмите кнопку ещё раз, чтобы открыть его в AppEvent.');
+          pendingLink = undefined;
+        }, true);
+      </script>
+    )}
   </head>
   <body class:list={{ interior }}>
     <SiteHeader />
@@ -54,21 +109,8 @@ const metadata = sectionMarker('metadata', renderPageMetadata(page, imageUrl, pr
       <slot />
     </main>
     <AnalyticsConsent />
-    {(page === 'school' || typeof page === 'object') && (
-      <>
-        <script define:vars={{ schoolBookingUrl, schoolScheduleWidgetHash, schoolStoreWidgetHash }}>
-          const widgetLinks = document.querySelectorAll('[data-school-schedule], [data-school-store]');
-          for (const link of widgetLinks) {
-            link.setAttribute('href', link.hasAttribute('data-school-store') ? schoolStoreWidgetHash : schoolScheduleWidgetHash);
-          }
-
-          document.addEventListener('error', (event) => {
-            if (event.target?.id !== 'aeWidgetScript') return;
-            for (const link of widgetLinks) link.setAttribute('href', schoolBookingUrl);
-          }, true);
-        </script>
-        <script is:inline id="aeWidgetScript" src={bookingWidgetScript} async charset="UTF-8"></script>
-      </>
+    {usesSchoolWidget && (
+      <script is:inline id="aeWidgetScript" src={bookingWidgetScript} async charset="UTF-8"></script>
     )}
     <slot name="body-end" />
   </body>

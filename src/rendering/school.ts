@@ -1,4 +1,4 @@
-import { schoolBookingUrl } from '../config/appevent';
+import { schoolBookingUrl, schoolScheduleWidgetHash, schoolStoreWidgetHash } from '../config/appevent';
 import { sitePages } from '../config/site';
 import { defaultSchoolPortraits, schoolArtworkName } from '../data/school-artwork';
 import type { SchoolContent } from '../data/school-content';
@@ -30,15 +30,25 @@ function renderTeacher(teacher: SchoolTeacher, school: SchoolContent) {
 }
 
 function renderBooking(url: string | undefined, label: string) {
-  return `<a class="action-button" href="${html(url ?? schoolBookingUrl)}" data-metrika-goal="class_booking_click"${url ? '' : ' data-school-schedule'}>
+  const link = `<a class="action-button" href="${html(url ?? schoolScheduleWidgetHash)}" data-metrika-goal="class_booking_click"${url ? '' : ' data-school-schedule'}>
     ${label} <span aria-hidden="true">↗</span>
   </a>`;
+  return url ? link : renderWidgetAction(link,
+    `<a href="${html(schoolBookingUrl)}">Открыть расписание в AppEvent</a>`);
+}
+
+function renderWidgetAction(link: string, withoutScript: string) {
+  return `<div class="school-widget-action">
+    ${link}
+    <span class="school-widget-status" role="status" data-school-widget-status></span>
+    <noscript>${withoutScript}</noscript>
+  </div>`;
 }
 
 function renderStoreLink() {
-  return `<a class="action-button" href="${html(schoolBookingUrl)}" data-school-store>
+  return renderWidgetAction(`<a class="action-button" href="${html(schoolStoreWidgetHash)}" data-school-store>
     Купить абонемент <span aria-hidden="true">↗</span>
-  </a>`;
+  </a>`, 'Для просмотра абонементов включите JavaScript.');
 }
 
 export function renderSchoolOverview(school: SchoolContent) {
