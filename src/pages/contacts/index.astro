@@ -16,7 +16,7 @@ import '../../styles/interior.css';
         <h2 id="contact-address">Как нас найти</h2>
         <p class="street-address">{studioContact.address}</p>
         <p class="metro">Метро «{studioContact.metro}»</p>
-        <a class="action-button" href={studioContact.mapUrl}>
+        <a class="action-button" href={studioContact.mapUrl} target="_blank" rel="noopener">
           Открыть в Яндекс Картах <span aria-hidden="true">↗</span>
         </a>
       </section>
@@ -28,10 +28,11 @@ import '../../styles/interior.css';
           <a href={`mailto:${studioContact.email}`}>{studioContact.email}</a>
         </address>
         <ul class="contact-links" aria-label="Студия на других площадках">
-          <li><a href={studioContact.telegramUrl} data-metrika-goal="telegram_click">Telegram <span aria-hidden="true">↗</span></a></li>
-          <li><a href={studioContact.whatsappUrl} data-metrika-goal="whatsapp_click">WhatsApp <span aria-hidden="true">↗</span></a></li>
-          <li><a href={studioContact.vkUrl} data-metrika-goal="vk_click">ВКонтакте <span aria-hidden="true">↗</span></a></li>
-          <li><a href={studioContact.avitoRentalUrl}>Аренда залов на Авито <span aria-hidden="true">↗</span></a></li>
+          <li><a class="contact-messenger" href={studioContact.telegramUrl} target="_blank" rel="noopener" data-metrika-goal="telegram_click">Telegram <span aria-hidden="true">↗</span></a></li>
+          <li><a class="contact-messenger" href={studioContact.whatsappUrl} target="_blank" rel="noopener" data-metrika-goal="whatsapp_click">WhatsApp <span aria-hidden="true">↗</span></a></li>
+          <li><a class="contact-messenger" href={studioContact.maxUrl} target="_blank" rel="noopener" aria-label="Написать в MAX">MAX <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.vkUrl} target="_blank" rel="noopener" data-metrika-goal="vk_click">ВКонтакте <span aria-hidden="true">↗</span></a></li>
+          <li><a href={studioContact.avitoRentalUrl} target="_blank" rel="noopener">Аренда залов на Авито <span aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
     </div>
@@ -117,6 +118,13 @@ import '../../styles/interior.css';
   .contact-details a:hover,
   .contact-links a:hover {
     color: var(--color-gold);
+  }
+
+  @media (width < 30rem) {
+    .contact-links .contact-messenger {
+      gap: 0.375rem;
+      padding-inline: 0.375rem;
+    }
   }
 
   @media (min-width: 48rem) {
