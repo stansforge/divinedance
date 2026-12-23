@@ -1,6 +1,14 @@
 ---
-import { rentalHalls } from '../data/rental';
+import type { RentalHalls } from '../data/rental';
 import { readRentalTariffs, rentalTariffPeriods } from '../data/tariffs';
+import { sectionMarker } from '../rendering/html';
+import { renderRentalTariffColumns } from '../rendering/rental';
+
+interface Props {
+  halls: RentalHalls;
+}
+
+const { halls } = Astro.props;
 
 const tariffs = readRentalTariffs();
 const price = new Intl.NumberFormat('ru-RU', {
@@ -38,9 +46,7 @@ function tariffText(key: string, value: string) {
         <thead>
           <tr>
             <th scope="col">День и время</th>
-            {rentalHalls.map(({ name, areaSquareMeters }) => (
-              <th scope="col">{name}<span class="tariff-area">{areaSquareMeters}&nbsp;м²</span></th>
-            ))}
+            <Fragment set:html={sectionMarker('rent-tariff-columns', renderRentalTariffColumns(halls))} />
           </tr>
         </thead>
         <tbody>
@@ -209,7 +215,7 @@ function tariffText(key: string, value: string) {
     font-weight: var(--weight-semibold);
   }
 
-  .tariff-area {
+  .tariffs-table :global(.tariff-area) {
     display: block;
     font-size: 0.82em;
     font-style: italic;

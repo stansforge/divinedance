@@ -1,18 +1,36 @@
 import { createHash } from 'node:crypto';
-import { extname, resolve } from 'node:path';
-import { listPhotoFiles } from './photo-files';
+import { lstat } from 'node:fs/promises';
+import { extname, join, resolve } from 'node:path';
+import { schoolMediaDirectory } from './school-media';
 
-export function roomPhotoDirectory(folder: 'large' | 'small') {
-  return resolve('media', 'rooms_photo', folder);
+export const roomPhotoFolders = ['large', 'small'] as const;
+export type RoomPhotoFolder = typeof roomPhotoFolders[number];
+
+export function roomPhotoDirectory(folder: RoomPhotoFolder, root = resolve(schoolMediaDirectory, 'rooms_photo')) {
+  return join(root, folder);
 }
 
-export async function listRoomPhotos(folder: 'large' | 'small') {
-  const directory = roomPhotoDirectory(folder);
-  const names = await listPhotoFiles(directory);
+export function isRoomPhotoName(file: unknown): file is string {
+  return typeof file === 'string' && !file.startsWith('.') && !/[\\/:\x00-\x1f\x7f]/.test(file)
+    && /\.(?:avif|gif|jpe?g|png|webp)$/i.test(file);
+}
 
-  return names.map((name) => {
-    // Keep local Astro routes independent of spaces and reserved URL characters in filenames.
-    const slug = createHash('sha256').update(name).digest('hex') + extname(name).toLowerCase();
-    return { directory, name, slug };
-  });
+export async function roomPhotoExists(directory: string, file: string) {
+  try {
+    const info = await lstat(join(directory, file));
+    return info.isFile() && info.size > 0;
+  } catch (error) {
+    if (!['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+    return false;
+  }
+}
+
+export function roomPhotoSlug(file: string) {
+  // Keep static Astro routes independent of spaces and URL delimiters in filenames.
+  return createHash('sha256').update(file).digest('hex') + extname(file).toLowerCase();
+}
+
+export function publicRoomPhotoName(file: string) {
+  // Preserve the percent-encoded filename URLs used by Nginx before the JSON migration.
+  return Buffer.from(file).toString('hex').replace(/../g, '%$&');
 }

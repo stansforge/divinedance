@@ -1,26 +1,51 @@
-export const rentalHalls = [
-  {
-    id: 'large-hall',
-    photoFolder: 'large',
-    name: 'Divine',
-    areaSquareMeters: 60,
-    description: [
-      '60 м² продуманного пространства, где эстетика интерьера соединяется с комфортом для занятий.',
-      'Глубокий вишнёвый и благородный серый, картины с танцевальной тематикой, зеркала во всю стену со световым обрамлением — атмосфера элегантности и сосредоточенности на движении. Качественное напольное покрытие, стильная акустическая система с чистым звуком, прожекторы и дополнительный свет создают условия для выразительной тренировки и эффектной подачи танца.',
-      'В зале чисто, уютно и визуально легко. Спортивный фитнес-инвентарь в наличии. «Дивайн» — пространство, в котором танец выглядит и звучит достойно. Приглашаем на занятия — здесь всё продумано для вашего удовольствия.',
-    ],
-    bookingLabel: 'Забронировать зал Divine',
+import { isRoomPhotoName, roomPhotoDirectory, roomPhotoExists, roomPhotoFolders } from './room-photos';
+import { isRecord, isText, isTextList, schoolJsonReader } from './school-media';
+
+interface RoomPhoto {
+  file: string;
+  alt: string;
+  caption?: string;
+}
+
+interface HallDetails {
+  name: string;
+  areaSquareMeters: number;
+  description: string[];
+  bookingLabel: string;
+  photos: RoomPhoto[];
+}
+
+function isRoomPhoto(value: unknown): value is RoomPhoto {
+  return isRecord(value) && isRoomPhotoName(value.file) && isText(value.alt)
+    && (value.caption === undefined || isText(value.caption));
+}
+
+function isHallDetails(value: unknown): value is HallDetails {
+  return isRecord(value) && isText(value.name) && isText(value.bookingLabel)
+    && typeof value.areaSquareMeters === 'number' && Number.isFinite(value.areaSquareMeters) && value.areaSquareMeters > 0
+    && isTextList(value.description) && value.description.length > 0
+    && Array.isArray(value.photos) && value.photos.every(isRoomPhoto)
+    && new Set(value.photos.map(({ file }) => file)).size === value.photos.length;
+}
+
+const readRentHalls = schoolJsonReader<{ large: HallDetails; small: HallDetails } | undefined>(
+  'rent_halls.json', undefined, (value) => {
+    if (isRecord(value) && isHallDetails(value.large) && isHallDetails(value.small)) {
+      return { large: value.large, small: value.small };
+    }
   },
-  {
-    id: 'small-hall',
-    photoFolder: 'small',
-    name: 'Dance',
-    areaSquareMeters: 50,
-    description: [
-      '50 м² яркого, продуманного пространства. Квадратная форма зала, глубокий вишнёвый цвет стен в сочетании с благородным серым — интерьер, в котором хочется двигаться красиво.',
-      'Зеркала со световым обрамлением, дополнительные лампы для комфортного танца в полумраке и выразительная подсветка создают красивую атмосферу. На стене расположен экран для работы с проекционным оборудованием.',
-      'Чисто, уютно, эстетично. «DANCE» — место, где танец выглядит ярко, а занятие проходит с удовольствием. Приглашаем вас танцевать.',
-    ],
-    bookingLabel: 'Забронировать зал Dance',
-  },
-] as const;
+);
+
+export async function listRentalHalls(photoRoot?: string) {
+  const halls = await readRentHalls();
+  if (!halls) return undefined;
+
+  return Promise.all(roomPhotoFolders.map(async (folder) => {
+    const hall = halls[folder];
+    const directory = roomPhotoDirectory(folder, photoRoot);
+    const present = await Promise.all(hall.photos.map(({ file }) => roomPhotoExists(directory, file)));
+    return { ...hall, folder, photos: hall.photos.filter((_, index) => present[index]) };
+  }));
+}
+
+export type RentalHalls = Awaited<ReturnType<typeof listRentalHalls>>;

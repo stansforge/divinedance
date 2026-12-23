@@ -1,11 +1,15 @@
 ---
 import RentalTariffs from '../../components/RentalTariffs.astro';
 import RoomPhotos from '../../components/RoomPhotos.astro';
-import { bookingWidgetScript, hallBookingFallback, hallBookingUrls } from '../../config/appevent';
+import { bookingWidgetScript } from '../../config/appevent';
 import { studioContact } from '../../config/studio';
-import { rentalHalls } from '../../data/rental';
+import { listRentalHalls } from '../../data/rental';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import { sectionMarker } from '../../rendering/html';
+import { renderRentalHalls } from '../../rendering/rental';
 import '../../styles/interior.css';
+
+const halls = await listRentalHalls();
 ---
 
 <SiteLayout page="rent" interior>
@@ -17,33 +21,11 @@ import '../../styles/interior.css';
         <p>Танцы · репетиции · тренировки · лекции · мастер-классы. В центре Санкт-Петербурга.</p>
         <p class="rental-address"><a href="/contacts/">{studioContact.address}</a> · метро «{studioContact.metro}»</p>
       </header>
-      <RentalTariffs />
+      <RentalTariffs {halls} />
     </div>
 
-    <section class="available-halls" id="rental-halls" aria-labelledby="rental-halls-title" tabindex="-1">
-      <h2 id="rental-halls-title">Выберите зал</h2>
-      <p class="rental-note">В AppEvent можно проверить свободные часы и выбрать удобное время.</p>
-      <noscript>
-        <p><a class="action-button" href={hallBookingFallback}>Открыть AppEvent</a> и выбрать «Арендовать помещение».</p>
-      </noscript>
-      <div class="rental-halls">
-        {rentalHalls.map(({ id, name, photoFolder, areaSquareMeters, description, bookingLabel }) => (
-          <section class="rental-card" aria-labelledby={`rent-${id}`}>
-            <RoomPhotos folder={photoFolder} {name} />
-            <div class="rental-card-content">
-              <h3 id={`rent-${id}`}>{name} <span class="rental-card-area"><span aria-hidden="true">·</span> {areaSquareMeters}&nbsp;м²</span></h3>
-              <div class="rental-card-description" id={`rent-description-${id}`}>
-                {description.map((paragraph) => <p>{paragraph}</p>)}
-              </div>
-              <button class="rental-description-toggle" type="button" aria-controls={`rent-description-${id}`} aria-expanded="false" hidden>
-                Читать полностью
-              </button>
-              <a class="action-button" href={hallBookingUrls[id]} aria-label={bookingLabel} data-metrika-goal="hall_booking_click">Забронировать <span aria-hidden="true">↗</span></a>
-            </div>
-          </section>
-        ))}
-      </div>
-    </section>
+    <Fragment set:html={sectionMarker('rent-halls', renderRentalHalls(halls, 'static'))} />
+    <RoomPhotos />
 
     <section class="rental-terms" aria-labelledby="rental-terms-title">
       <h2 id="rental-terms-title">Кратко об аренде</h2>

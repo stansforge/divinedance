@@ -1,53 +1,4 @@
----
-import { listRoomPhotos } from '../data/room-photos';
-import PhotoViewer from './PhotoViewer.astro';
-
-interface Props {
-  folder: 'large' | 'small';
-  name: string;
-}
-
-const { folder, name } = Astro.props;
-const photos = await listRoomPhotos(folder);
-const trackId = `room-photos-${folder}`;
-const steps = [
-  { delta: -1, label: 'Предыдущее фото', arrow: '‹' },
-  { delta: 1, label: 'Следующее фото', arrow: '›' },
-];
----
-
-<div class="room-photos" role="group" aria-label={`Фотографии зала ${name}`}>
-  <div class="room-photo-track" id={trackId} tabindex="0">
-    {photos.map(({ slug }, index) => {
-      const src = `/rooms-photo/${folder}/${slug}`;
-      return (
-        <a href={src}>
-          <img {src} alt={`Зал ${name}, фото ${index + 1}`} loading="lazy" decoding="async" />
-        </a>
-      );
-    })}
-    <Fragment set:html={`<!--# include virtual="/_room-photos-${folder}.html" -->`} />
-  </div>
-  <p class="room-photo-placeholder">Фото зала скоро появятся</p>
-  <div class="room-photo-controls" data-carousel-controls hidden>
-    {steps.map(({ delta, label, arrow }) => (
-      <button type="button" aria-controls={trackId} aria-label={label} data-step={delta}>
-        <span aria-hidden="true">{arrow}</span>
-      </button>
-    ))}
-  </div>
-  <PhotoViewer id={`room-photo-viewer-${folder}`} label={`Просмотр фотографий зала ${name}`}>
-    <div class="room-photo-controls" data-viewer-controls hidden>
-      {steps.map(({ delta, label, arrow }) => (
-        <button type="button" aria-label={label} data-step={delta}>
-          <span aria-hidden="true">{arrow}</span>
-        </button>
-      ))}
-    </div>
-  </PhotoViewer>
-</div>
-
-<style>
+<style is:global>
   .room-photos {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -62,7 +13,8 @@ const steps = [
     scrollbar-width: none;
   }
 
-  .room-photo-track :global(a) {
+  .room-photo-track a {
+    position: relative;
     display: block;
     flex: 0 0 100%;
     width: 100%;
@@ -71,7 +23,7 @@ const steps = [
     cursor: zoom-in;
   }
 
-  .room-photo-track :global(img) {
+  .room-photo-track img {
     display: block;
     width: 100%;
     height: 100%;
@@ -79,7 +31,7 @@ const steps = [
   }
 
   .room-photo-track:focus-visible,
-  .room-photo-track :global(a:focus-visible) {
+  .room-photo-track a:focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: -3px;
   }
@@ -99,8 +51,20 @@ const steps = [
     display: none;
   }
 
-  .room-photos :global(.photo-viewer-stage) {
+  .room-photos .photo-viewer-stage {
     touch-action: pan-y pinch-zoom;
+  }
+
+  .room-photo-caption {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding: 0.5rem 0.75rem;
+    background: rgb(25 0 3 / 85%);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .room-photo-controls:not([hidden]) {
@@ -169,22 +133,22 @@ const steps = [
     const viewerControls = viewer?.querySelector<HTMLElement>('[data-viewer-controls]');
     if (!viewer || typeof viewer.showModal !== 'function' || !stage || !viewerControls) continue;
 
-    let activePhoto: HTMLImageElement | null = null;
     let activeIndex = 0;
+    let activeMedia: HTMLElement[] = [];
+
+    const restore = () => links[activeIndex].append(...activeMedia);
     const show = (index: number) => {
-      const photo = links[index].querySelector('img');
-      if (!photo) return;
-      if (activePhoto) links[activeIndex].append(activePhoto);
+      restore();
       activeIndex = index;
-      activePhoto = photo;
-      stage.append(photo);
+      activeMedia = [...links[index].querySelectorAll<HTMLElement>('img, .room-photo-caption')];
+      stage.append(...activeMedia);
     };
 
     links.forEach((link, index) => {
       link.addEventListener('click', (event) => {
         if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey
           || event.metaKey || event.shiftKey || viewer.open) return;
-        if (activePhoto) return;
+        if (activeMedia.length) return;
         show(index);
         viewer.showModal();
         event.preventDefault();
@@ -226,10 +190,10 @@ const steps = [
       if (event.target === stage) viewer.close();
     });
     viewer.addEventListener('close', () => {
-      if (!activePhoto) return;
+      if (!activeMedia.length) return;
       const link = links[activeIndex];
-      link.append(activePhoto);
-      activePhoto = null;
+      restore();
+      activeMedia = [];
       track.scrollLeft = track.clientWidth * activeIndex;
       link.focus({ preventScroll: true });
     });

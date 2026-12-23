@@ -5,7 +5,8 @@ import { galleryMediaPath, serveGalleryMedia } from '../data/gallery-media';
 import { listPhotoFiles, servePhotoFile } from '../data/photo-files';
 import { listSchoolArtwork, listSchoolPortraits, schoolArtworkDirectory, schoolPortraitDirectory } from '../data/school-artwork';
 import { isSchoolImage } from '../data/school-media';
-import { listRoomPhotos } from '../data/room-photos';
+import { listRentalHalls } from '../data/rental';
+import { roomPhotoDirectory, roomPhotoSlug } from '../data/room-photos';
 import { isPosterImage, posterDirectory, posterMediaPath } from '../data/school-posters';
 
 async function findPhoto(url: string) {
@@ -30,8 +31,9 @@ async function findPhoto(url: string) {
   if (roomPhoto) {
     const [, folder, slug] = roomPhoto;
     if (folder === 'large' || folder === 'small') {
-      const photos = await listRoomPhotos(folder);
-      return photos.find((photo) => photo.slug === slug);
+      const halls = await listRentalHalls();
+      const photo = halls?.find((hall) => hall.folder === folder)?.photos.find(({ file }) => roomPhotoSlug(file) === slug);
+      if (photo) return { directory: roomPhotoDirectory(folder), name: photo.file };
     }
   }
 }

@@ -9,7 +9,7 @@
 !public/**
 !docker/
 !docker/nginx.conf
-!docker/photo-galleries-entrypoint.sh
+!docker/rent-tariffs-entrypoint.sh
 !docker/bundle-school-runtime.mjs
 !docker/school-content-entrypoint.sh
 !docker/tariff-values.jq
