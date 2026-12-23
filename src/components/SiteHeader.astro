@@ -39,7 +39,7 @@ const showMax = currentPath === sitePages.home.path || currentPath === sitePages
           {navigation.map(({ label, href }) => (
             <li>
               {href
-                ? <a {href} aria-current={currentPath === href ? 'page' : href === '/school/' && isSchoolDirection ? 'location' : undefined}>{label}</a>
+                ? <a {href} aria-current={currentPath === href ? 'page' : href === '/school/' && isSchoolDirection ? 'location' : undefined}><span>{label}</span></a>
                 : <span role="link" aria-disabled="true">{label}</span>}
             </li>
           ))}

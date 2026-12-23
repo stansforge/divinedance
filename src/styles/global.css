@@ -399,7 +399,29 @@ body {
 
   .header-menu-toggle:not([hidden]) + .header-menu .header-nav {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    margin-inline: calc(-1 * var(--space-page));
+
+    a,
+    li > span {
+      display: flex;
+      padding-inline: var(--space-page);
+      border-bottom-color: transparent;
+    }
+
+    a > span {
+      display: inline-flex;
+      align-items: center;
+      align-self: stretch;
+    }
+
+    a:is([aria-current], :hover) > span {
+      box-shadow: 0 1px var(--color-gold);
+    }
+
+    a:focus-visible {
+      outline-offset: -3px;
+    }
   }
 }
 
