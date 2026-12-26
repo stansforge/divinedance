@@ -38,8 +38,21 @@
   display: block;
   inline-size: 100%;
   aspect-ratio: 3 / 4;
-  object-fit: contain;
+  object-fit: cover;
   background: var(--color-bg);
+}
+
+/* Keep the invitation and headings visible in these existing poster crops. */
+#studio-poster-01 .poster-image {
+  object-position: center 90%;
+}
+
+#studio-poster-02 .poster-image {
+  object-position: center 55%;
+}
+
+:is(#studio-poster-04, #studio-poster-05) .poster-image {
+  object-position: right center;
 }
 
 .poster-copy {
