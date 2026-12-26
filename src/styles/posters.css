@@ -51,8 +51,12 @@
   object-position: center 55%;
 }
 
-:is(#studio-poster-04, #studio-poster-05) .poster-image {
-  object-position: right center;
+#studio-poster-04 .poster-image {
+  object-position: 40% 50%;
+}
+
+#studio-poster-05 .poster-image {
+  object-position: 30% 50%;
 }
 
 .poster-copy {
