@@ -10,6 +10,7 @@ const goals = [
   ['vk_click', 'Переход · ВКонтакте'],
   ['telegram_click', 'Переход · Telegram'],
   ['whatsapp_click', 'Переход · WhatsApp'],
+  ['max_click', 'Переход · MAX'],
   ['AE_WIDGET_LOADED', 'AppEvent · Запуск виджета'],
   ['AE_HALL_SELECTED', 'AppEvent · Выбран зал'],
   ['AE_PHONE_APPROVED', 'AppEvent · Подтверждён телефон'],
@@ -24,6 +25,7 @@ const nativeClickGoals = {
   vk_click: ['social', 'vk', 'all_social'],
   telegram_click: ['messenger', 'telegram', 'all_messengers'],
   whatsapp_click: ['messenger', 'whatsapp', 'all_messengers'],
+  max_click: ['messenger', 'messenger_max', 'all_messengers'],
 };
 
 function matchesAction({ type, url }, event) {

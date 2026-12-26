@@ -125,6 +125,7 @@ node --env-file-if-exists=.env scripts/sync-metrika-goals.mjs --apply
 | Переход во ВКонтакте | `vk_click` |
 | Переход в Telegram | `telegram_click` |
 | Переход в WhatsApp | `whatsapp_click` |
+| Переход в MAX | `max_click` |
 
 Встроенный виджет может передавать собственные [события AppEvent](https://help.appevent.ru/article/4593) при включённой интеграции на поддерживаемом тарифе.
 
