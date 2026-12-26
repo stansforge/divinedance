@@ -3,6 +3,8 @@ import type { GalleryContent } from '../data/school-content';
 import { html } from './html';
 
 const types = [{ id: '', name: 'Все материалы' }, { id: 'photo', name: 'Фото' }, { id: 'video', name: 'Видео' }];
+// School direction IDs cannot include underscores, so this value is reserved for the filter.
+const studioFilter = { id: '_studio', name: 'Студия' };
 
 function renderChoices(field: string, options: readonly { id: string; name: string }[]) {
   return options.map(({ id, name }) => `<label>
@@ -17,6 +19,7 @@ export function renderSchoolGallery({ programs, items }: GalleryContent) {
     { id: '', name: 'Все направления' },
     ...programs.map(({ id, name }) => ({ id, name: name.trim().split(/[\r\n]/, 1)[0].trimEnd() })),
   ];
+  if (items.some(({ direction }) => direction === undefined)) directions.push(studioFilter);
   return `<header class="gallery-heading"><h1>Галерея <strong>Divine Dance <em>by Kristina</em></strong></h1></header>
     <form class="gallery-filters" aria-label="Фильтры галереи" hidden>
       <fieldset><legend class="gallery-sr-only">Направление</legend>${renderChoices('direction', directions)}</fieldset>
@@ -30,7 +33,7 @@ export function renderSchoolGallery({ programs, items }: GalleryContent) {
       ${items.map(({ id, direction, type, src, thumbnail, title, alt }) => {
         const preview = thumbnail ?? (type === 'photo' ? src : undefined);
         const previewAlt = type === 'photo' ? alt ?? title : '';
-        return `<li data-gallery-item${direction ? ` data-direction="${direction}"` : ''} data-type="${type}">
+        return `<li data-gallery-item data-direction="${direction ?? studioFilter.id}" data-type="${type}">
           <a class="gallery-card" href="${galleryMediaPath + src}"
             aria-labelledby="gallery-title-${id}" aria-describedby="gallery-type-${id}"
             data-title="${html(title)}" data-alt="${html(alt ?? title)}"${thumbnail ? ` data-poster="${galleryMediaPath + thumbnail}"` : ''}>
@@ -40,7 +43,7 @@ export function renderSchoolGallery({ programs, items }: GalleryContent) {
             </span>
             <span class="gallery-card-info">
               <strong id="gallery-title-${id}">${html(title)}</strong>
-              <span id="gallery-type-${id}">${html(names.get(direction ?? '') ?? 'Студия')} · ${type === 'photo' ? 'Фото' : 'Видео'}</span>
+              <span id="gallery-type-${id}">${html(names.get(direction ?? '') ?? studioFilter.name)} · ${type === 'photo' ? 'Фото' : 'Видео'}</span>
             </span>
           </a>
         </li>`;
